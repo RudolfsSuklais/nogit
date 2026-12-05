@@ -1,7 +1,7 @@
 {
   "name": "nogit",
   "version": "0.6.1",
-  "description": "Several Claude Code sessions, yours or your teammates, on one project folder at once: live file sync, a team lead agent that resolves overlaps, change sets with undo. A free Claude Code plugin.",
+  "description": "Build one project together, live: several people and their Claude Code sessions, with instant file sync, automatic merges, change sets with undo, and a warning when two sessions are about to do the same thing. A free Claude Code plugin. Strādājiet vairāki pie viena projekta vienlaikus, bez git.",
   "author": {
     "name": "Rudolfs Suklais"
   },

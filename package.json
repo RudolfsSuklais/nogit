@@ -1,0 +1,37 @@
+{
+  "name": "kopa",
+  "version": "0.6.1",
+  "description": "Live collaboration for multiple people and Claude Code sessions on one project, without git",
+  "bin": {
+    "nogit": "bin/kopa.js",
+    "kopa": "bin/kopa.js"
+  },
+  "main": "src/hub/server.js",
+  "files": [
+    "bin",
+    "src",
+    "plugin",
+    "README.md",
+    "SPEC.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/hub.test.js && node test/client.test.js && node test/mcp.test.js && node test/machine.test.js && node test/order.test.js && node test/replay.test.js && node test/upgrade.test.js && node test/changesets.test.js && node test/checks.test.js && node test/teams.test.js && node test/selfupdate.test.js && node test/lead.test.js && node test/telemetry.test.js && node test/ship.test.js && node test/lang.test.js && node test/e2e.js",
+    "build": "node scripts/build-plugin.js"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "node-diff3": "^4.0.0",
+    "picomatch": "^4.0.2",
+    "ws": "^8.18.0"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^5.11.0"
+  },
+  "repository": "github:RudolfsSuklais/kopa"
+}
