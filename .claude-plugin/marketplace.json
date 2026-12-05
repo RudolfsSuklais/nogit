@@ -1,0 +1,14 @@
+{
+  "name": "kopa-tools",
+  "description": "nogit: live collaboration for several people and Claude Code sessions on one project",
+  "owner": {
+    "name": "Rudolfs Suklais"
+  },
+  "plugins": [
+    {
+      "name": "kopa",
+      "source": "./plugin",
+      "description": "Work together live on one project folder: instant file sync, a team lead that resolves overlaps, and one-click undo."
+    }
+  ]
+}

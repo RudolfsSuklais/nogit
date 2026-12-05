@@ -1,0 +1,14 @@
+{
+  "name": "kopa",
+  "version": "0.5.1",
+  "description": "Several Claude Code sessions, yours or your teammates, on one project folder at once: live file sync, a team lead agent that resolves overlaps, change sets with undo.",
+  "author": {
+    "name": "Rudolfs Suklais"
+  },
+  "keywords": [
+    "collaboration",
+    "multiplayer",
+    "sync",
+    "team"
+  ]
+}
