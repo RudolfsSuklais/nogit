@@ -1,14 +1,14 @@
 {
-  "name": "kopa-tools",
-  "description": "nogit: live collaboration for several people and Claude Code sessions on one project",
+  "name": "nogit-tools",
+  "description": "nogit: a free Claude Code plugin for building one project together, live",
   "owner": {
     "name": "Rudolfs Suklais"
   },
   "plugins": [
     {
-      "name": "kopa",
+      "name": "nogit",
       "source": "./plugin",
-      "description": "Work together live on one project folder: instant file sync, a team lead that resolves overlaps, and one-click undo."
+      "description": "Build one project together, live: instant file sync, automatic merges, change sets with undo, and a warning when two sessions are about to do the same thing. A free Claude Code plugin."
     }
   ]
 }

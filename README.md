@@ -72,7 +72,15 @@ The lead reads it when two instructions clash.
 
 ## Privacy
 
-nogit sends anonymous usage numbers once an hour (how many sessions and people, conflicts, the lead's decisions, undos, version, OS) so we can see whether it helps. It never sends code, file names or contents, prompts, names or links. Turn it off with `kopa telemetry off`, `KOPA_TELEMETRY=0` or `DO_NOT_TRACK=1`. Your code only travels between your own computers (through a Cloudflare tunnel when you share a link). The AI coordinator runs on the host's own Claude account.
+nogit sends a few anonymous usage events (install, start, join, an "active today" ping, undo, a failed build check, ship) so we can see whether it helps. Each event is a random install id, a one-way hash of the project id, the event type, the version and a timestamp. It never sends your code, file names or contents, prompts, names, emails, links or tokens, and the server never stores your IP. Turn it off with `/nogit:telemetry off`, `NOGIT_TELEMETRY=0` or `DO_NOT_TRACK=1`. Full details: https://nogit.wtf/privacy. Your code only travels between your own computers (through a Cloudflare tunnel when you share a link). The AI coordinator runs on the host's own Claude account.
+
+## Changelog
+
+### 0.6.0
+- Renamed to **nogit**: commands are now `/nogit:start`, `/nogit:join`, `/nogit:ship`, and so on. Install as `nogit@nogit-tools`. The `nogit` CLI keeps `kopa` as an alias.
+- New `/nogit:ship`: runs the build check, then captures the project in git (init if needed) with one commit, so the work can leave nogit for GitHub or a deploy. It never commits `.kopa` config or `.env` secrets.
+- Anonymous, opt-out usage events (see Privacy above) with a first-run notice.
+- A build-check safety net and shared "team decision" notes between sessions.
 
 ## Feedback
 

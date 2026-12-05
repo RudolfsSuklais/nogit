@@ -155,6 +155,16 @@
   .status.work { background: var(--cs); color: var(--ci); }
   .status.idle, .status.off { background: var(--soft); color: var(--ink-3); }
   .status.wait { background: var(--amber-soft); color: var(--amber-ink); }
+  .status.broke { background: var(--coral-soft); color: var(--coral-ink); }
+  .status.broke::before { content: "✗"; font-weight: 900; margin-right: 5px; }
+  /* "needs you" lane at the top of the people column */
+  .needs { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 12px; border-left: 6px solid var(--coral); display: grid; gap: 7px; }
+  .needs h3 { margin: 0; font-size: 13px; font-weight: 750; letter-spacing: .02em; text-transform: uppercase; color: var(--coral-ink); display: flex; align-items: center; gap: 7px; }
+  .needs h3 .n { background: var(--coral); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .needs .ny { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+  .needs .ny .d { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); flex: none; }
+  .needs .ny.blk .d { background: var(--amber); }
+  .needs .ny.apr .d { background: var(--brand, #635BFF); }
   /* one pulse per person (the avatar ring), not one per card */
   .person-head .av { position: relative; transition: filter .4s var(--ease), opacity .4s var(--ease); }
   .person.working .person-head .av::after {
@@ -439,6 +449,18 @@
   .cs-st.open::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); animation: blink 1.2s ease-in-out infinite; }
   .cs-st.undone { background: var(--coral-soft); color: var(--coral-ink); }
   .cs-st.undo { background: var(--soft); color: var(--ink-2); }
+  .cs-st.works { background: var(--teal-soft); color: #08594F; }
+  .cs-st.broke { background: var(--coral-soft); color: var(--coral-ink); }
+  .cs-st.checking { background: var(--soft); color: var(--ink-3); font-weight: 600; }
+  .cs-st.works::before { content: "✓"; font-weight: 900; }
+  .cs-st.broke::before { content: "✗"; font-weight: 900; }
+  .cs-prev { border-radius: 12px; background: var(--soft-2); padding: 9px 13px; display: grid; gap: 5px; font-size: 14px; color: var(--ink-2); }
+  .cs-prev .row { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+  .cs-prev .nm { font: 600 13px/1.35 var(--mono); color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cs-prev .meta { color: var(--ink-3); white-space: nowrap; font-size: 13px; }
+  .cs-prev .add { color: #0A6A5C; font-weight: 700; } .cs-prev .del { color: var(--coral-ink); font-weight: 700; }
+  .btn.link { background: transparent; color: var(--ink-3); height: 30px; padding: 0 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .btn.link:hover { color: var(--ink); }
   .cs-title { font-size: 18px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; color: var(--ink); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cs-title.ph { color: var(--ink-2); font-weight: 600; }
   .cs.undone .cs-title { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(255,107,74,.55); text-decoration-thickness: 2px; }
@@ -629,6 +651,7 @@
       <div id="decsList"></div>
     </section>
     <nav id="pswitch" data-t-aria="people"></nav>
+    <div id="needs" hidden></div>
     <div id="people"></div>
   </section>
   <section id="tlPane" data-t-aria="changeSets">
@@ -709,12 +732,16 @@
     return e;
   }
   // ================= language =================
-  // Latvian for Latvian browsers, English for everyone else. ?lang=lv|en wins, then a choice made with the LV/EN toggle.
+  // English by default. The hub tells us the language it runs in (window.__NOGIT_LANG, set by `kopa lang`);
+  // a visitor can still override with the LV/EN toggle (saved) or ?lang=lv|en, and we fall back to the
+  // browser language only if the hub said nothing.
   const LANG_KEY = 'nogit.lang';
   const LANG = (() => {
     const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
     if (q === 'lv' || q === 'en') return q;
     try { const s = localStorage.getItem(LANG_KEY); if (s === 'lv' || s === 'en') return s; } catch (e) {}
+    const srv = String(window.__NOGIT_LANG || '').toLowerCase();
+    if (srv === 'lv' || srv === 'en') return srv;
     const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
     return /^lv\b/i.test(nav) ? 'lv' : 'en';
   })();
@@ -752,14 +779,15 @@
       online: 'tiešsaistē', notOnline: 'nav tiešsaistē', nothingGoing: 'Nekas nenotiek · ', noOpen: 'Nav atvērtu sesiju',
       sessionN: 'Sesija {n}', noTask: 'Vēl nav uzdevuma', noTaskShort: 'nav uzdevuma', nowDoing: 'Šobrīd: ', pcOffline: 'Dators nav tiešsaistē',
       readyNext: 'Gatavs, gaida nākamo uzdevumu', waitTask: 'Gaida uzdevumu', helperDone: 'gatavs',
-      stAsk: 'Gaida atbildi', stOff: 'Bezsaistē', stWork: 'Strādā', stIdle: 'Gaida',
+      stAsk: 'Gaida atbildi', stOff: 'Bezsaistē', stWork: 'Strādā', stIdle: 'Gaida', stBroke: 'Kaut kas salūza',
+      needsYou: 'Tev jārīkojas', nyBlocked: '{s} gaida tavu atbildi', nyBroke: '{s} salauza lietotni ({f})', nyApprove: '{who} gaida tavu apstiprinājumu: {what}',
       latestThis: 'Jaunākais uzvar: šī sesija. {o} par to zina.', latestOther: 'Jaunākais uzvar: {o}.', similar: '{o} dara ko līdzīgu. ', overlaps: 'Pārklājas ar citas sesijas darbu.', waitAnswer: 'Gaida, ko atbildēs {u}.',
       helper: 'palīgs', helperOne: '+ palīgs: ', helpersBusy: '· {n} strādā', helpersDone: '· gatavi', pchipWork: ', strādā {n}',
       started: ' sāka: ', changed: ' nomainīja ', aFile: 'failu', filesN: (v) => lvOne(v.n) ? `${v.n} failu` : `${v.n} failus`,
       mergePre: 'Izmaiņas', mergePost: 'automātiski apvienotas', mergedNoFile: 'Izmaiņas automātiski apvienotas', aiMerged: 'AI apvienoja abu izmaiņas', aiMergedNoFile: 'AI apvienoja abu izmaiņas', mergeLost: 'Vienu izmaiņu neizdevās apvienot', copyKept: '. Kopija saglabāta.',
       twoWant: 'Divas sesijas grib darīt vienu un to pašu.', decided: ' izlēma, ko darīt.', someone: 'Kāds', toAll: ' → visiem',
       opened: ' atvēra ', closed: ' aizvēra ', sessionLc: 'sesiju', sessionLcN: 'sesiju {n}', joined: ' pievienojās', left: ' atslēdzās', tookOver: ' pārņēma ',
-      setMode: ' nomainīja: ja abi grib vienu un to pašu → ', finishedSet: ' pabeidza kopu ', undidSet: ' atcēla kopu ', triedUndo: ' mēģināja atcelt kopu ',
+      setMode: ' nomainīja: ja abi grib vienu un to pašu → ', finishedSet: ' pabeidza kopu ', undidSet: ' atcēla kopu ', triedUndo: ' mēģināja atcelt kopu ', sharedDecision: ' dalījās ar lēmumu: ',
       kept: 'Palika {f}: {w}', keptWhy: 'to pēc tam mainīja kāds cits',
       feedNoConf: 'Pagaidām nekas nepārklājas.', feedEmpty: 'Te parādīsies, kas notiek.', everyone: 'Visiem', userSession: '{u}, sesija {n}',
       notSent: 'Nav savienojuma. Ziņa netika nosūtīta.', notConn: 'Nav savienojuma.', copied: 'Nokopēts', selCtrl: 'Iezīmēts. Spied Ctrl+C', selCmd: 'Iezīmēts. Spied ⌘C',
@@ -781,6 +809,12 @@
       undoing: 'Atceļ…', undo: 'Atcelt', undoN: 'Atcelt kopu #{n}', undoAsk: 'Atcelt kopu #{n}? Izņems tikai šīs kopas izmaiņas, citu darbs paliks.', yesUndo: 'Jā, atcelt', no: 'Nē',
       undoFail: 'Neizdevās atcelt: ', undoneL: 'Atcelts: ', nothingUndone: 'Neko neatcēla.', nothingToDo: 'Nekas nebija jāmaina: faili jau ir kā pirms kopas.', keptL: 'Palika ',
       noHub: 'nav savienojuma ar hub',
+      appWorks: 'Lietotne strādā', appBroke: 'Kaut kas salūza', checking: 'Pārbauda…',
+      goBack: 'Atgriezties šeit', goBackN: 'Atgriezties uz brīdi tūlīt pēc kopas #{n}',
+      goBackAsk: 'Atgriezt visu, kā bija tūlīt pēc šīs kopas? Viss, kas darīts pēc tam, tiks atsaukts. Ko citi pa to laiku mainīja, paliks.', yesGoBack: 'Jā, atgriezties',
+      restoreDone: 'Atgriezts: atsauktas {n} vēlākās izmaiņas', restoreNone: 'Pēc šīs nav ko atsaukt.', restoreKept: '{n} palika (kāds tos pa to laiku mainīja)', restoreStopped: 'Apstājās pie #{n}: {why}',
+      whatChanged: 'Kas mainījās', hideChanged: 'Paslēpt', prevLoading: 'Ielādē…', prevFail: 'Neizdevās ielādēt.',
+      prevAdded: (v) => (lvOne(v.n) ? `${v.n} rinda pievienota` : `${v.n} rindas pievienotas`), prevRemoved: (v) => (lvOne(v.n) ? `${v.n} rinda noņemta` : `${v.n} rindas noņemtas`), prevNew: 'jauns fails', prevDeleted: 'izdzēsts', prevBinary: 'attēls vai binārs fails', prevNone: 'nav rindu izmaiņu',
       dNoSet: 'nav tādas izmaiņu kopas: #{n}', dOpen: 'kopa #{n} vēl top ({w} vēl strādā): pagaidi, līdz gājiens beidzas', dAlready: 'kopa #{n} jau ir atcelta', dSameLines: 'tās pašas rindas pēc tam mainīja kāds cits',
       dFilesN: '{n} faili', dUndidText: '{u} atcēla kopu #{n}', dAiMerged: 'AI apvienoja',
     },
@@ -814,14 +848,15 @@
       online: 'online', notOnline: 'offline', nothingGoing: 'Nothing going on · ', noOpen: 'No open sessions',
       sessionN: 'Session {n}', noTask: 'No task yet', noTaskShort: 'no task', nowDoing: 'Now: ', pcOffline: 'Computer is offline',
       readyNext: 'Done, waiting for the next task', waitTask: 'Waiting for a task', helperDone: 'done',
-      stAsk: 'Needs an answer', stOff: 'Offline', stWork: 'Working', stIdle: 'Idle',
+      stAsk: 'Needs an answer', stOff: 'Offline', stWork: 'Working', stIdle: 'Idle', stBroke: 'Broke something',
+      needsYou: 'Needs you', nyBlocked: '{s} is waiting for your answer', nyBroke: '{s} broke the app ({f})', nyApprove: '{who} is waiting for you to approve: {what}',
       latestThis: 'Newest wins: this session. {o} has been told.', latestOther: 'Newest wins: {o}.', similar: '{o} is doing something similar. ', overlaps: 'Overlaps with another session.', waitAnswer: 'Waiting for {u} to answer.',
       helper: 'helper', helperOne: '+ helper: ', helpersBusy: '· {n} working', helpersDone: '· done', pchipWork: ', {n} working',
       started: ' started: ', changed: ' changed ', aFile: 'a file', filesN: (v) => (v.n === 1 ? '1 file' : `${v.n} files`),
       mergePre: 'Changes to', mergePost: 'merged automatically', mergedNoFile: 'Changes merged automatically', aiMerged: 'AI merged both changes in', aiMergedNoFile: 'AI merged both changes', mergeLost: "Couldn't merge one change", copyKept: '. A copy was saved.',
       twoWant: 'Two sessions want to do the same thing.', decided: ' decided what to do.', someone: 'Someone', toAll: ' → everyone',
       opened: ' opened ', closed: ' closed ', sessionLc: 'a session', sessionLcN: 'session {n}', joined: ' joined', left: ' left', tookOver: ' took over ',
-      setMode: ' changed overlap handling to ', finishedSet: ' finished change set ', undidSet: ' undid change set ', triedUndo: ' tried to undo change set ',
+      setMode: ' changed overlap handling to ', finishedSet: ' finished change set ', undidSet: ' undid change set ', triedUndo: ' tried to undo change set ', sharedDecision: ' shared a decision: ',
       kept: 'Kept {f}: {w}', keptWhy: 'someone changed it afterwards',
       feedNoConf: 'No overlaps so far.', feedEmpty: 'Activity will show up here.', everyone: 'Everyone', userSession: '{u}, session {n}',
       notSent: 'Not connected. Message not sent.', notConn: 'Not connected.', copied: 'Copied', selCtrl: 'Selected. Press Ctrl+C', selCmd: 'Selected. Press ⌘C',
@@ -843,6 +878,12 @@
       undoing: 'Undoing…', undo: 'Undo', undoN: 'Undo change set #{n}', undoAsk: "Undo change set #{n}? Only its changes come out, everyone else's work stays.", yesUndo: 'Yes, undo', no: 'No',
       undoFail: "Couldn't undo: ", undoneL: 'Undone: ', nothingUndone: 'Nothing was undone.', nothingToDo: 'Nothing to change: the files are already as they were before.', keptL: 'Kept ',
       noHub: 'no connection to the hub',
+      appWorks: 'App works', appBroke: 'Broke something', checking: 'Checking…',
+      goBack: 'Go back to here', goBackN: 'Go back to right after change set #{n}',
+      goBackAsk: 'Go back to how things were right after this? Everything done after it is undone. Work others changed since is kept.', yesGoBack: 'Yes, go back',
+      restoreDone: 'Went back: {n} later changes undone', restoreNone: 'Nothing to undo after this one.', restoreKept: '{n} kept (someone changed them since)', restoreStopped: 'Stopped at #{n}: {why}',
+      whatChanged: 'What changed', hideChanged: 'Hide', prevLoading: 'Loading…', prevFail: "Couldn't load it.",
+      prevAdded: (v) => (v.n === 1 ? '1 line added' : `${v.n} lines added`), prevRemoved: (v) => (v.n === 1 ? '1 line removed' : `${v.n} lines removed`), prevNew: 'new file', prevDeleted: 'deleted', prevBinary: 'image or binary file', prevNone: 'no line changes',
       dNoSet: 'no such change set: #{n}', dOpen: 'change set #{n} is still in progress ({w} is still working): wait until the turn ends', dAlready: 'change set #{n} is already undone', dSameLines: 'someone changed the same lines afterwards',
       dFilesN: '{n} files', dUndidText: '{u} undid change set #{n}', dAiMerged: 'AI merged',
     },
@@ -1278,9 +1319,46 @@
   function waitingText(n) { return t('waiting', { n }); }
   function helpersText(n) { return t('helpersN', { n }); }
 
+  // the newest closed change set of a session, and its safety-net result
+  function sessionCheck(key) {
+    let best = null;
+    for (const c of TL.list) if (c.sessionKey === key && c.status === 'closed' && c.kind !== 'undo' && !c.undone) { if (!best || c.seq > best.seq) best = c; }
+    return best && best.check ? best.check : null;
+  }
+  function sessionBroke(key) { const c = sessionCheck(key); return !!(c && c.ok === false); }
+
+  // "Needs you" lane: your blocked sessions, your agents that broke the app, approvals waiting for you (F4)
+  function renderNeedsYou() {
+    const box = $('needs');
+    const mine = (u) => me && String(u || '').toLowerCase() === String(me).toLowerCase();
+    const items = [];
+    for (const s of S.sessions.values()) {
+      if (s.parentKey) continue;
+      if (mine(s.user) && askFor(s.key)) items.push({ cls: 'blk', text: t('nyBlocked', { s: (s.label || cap(s.user)) }) });
+    }
+    for (const c of TL.list) {
+      if (c.status === 'closed' && c.kind !== 'undo' && !c.undone && c.check && c.check.ok === false && mine(c.user)) {
+        const only = sessionCheck(sessKeyOfSet(c)); // still the current state?
+        if (!only || only.ok === false) items.push({ cls: 'brk', text: t('nyBroke', { s: (c.label || cap(c.user)), f: '#' + c.seq }) });
+      }
+    }
+    for (const a of (S.approvals ? S.approvals.values() : [])) if (mine(a.owner)) items.push({ cls: 'apr', text: t('nyApprove', { who: who(a.byLabel || a.by), what: a.what }) });
+    const sig = JSON.stringify(items);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.textContent = '';
+    if (!items.length) { box.hidden = true; box.className = ''; return; }
+    box.hidden = false;
+    box.className = 'needs';
+    const h = el('h3'); h.append(t('needsYou'), el('span', 'n', String(items.length))); box.append(h);
+    for (const it of items.slice(0, 6)) { const d = el('div', 'ny ' + it.cls); d.append(el('span', 'd'), it.text); box.append(d); }
+  }
+  function sessKeyOfSet(c) { return c.sessionKey || null; }
+
   function renderPeople() {
     const box = $('people');
     if (!S.gotState) return; // nothing is known yet: the connection pill and bar say why
+    renderNeedsYou();
     const tops = [], subs = new Map();
     for (const s of S.sessions.values()) {
       if (s.parentKey && S.sessions.has(s.parentKey)) { if (!subs.has(s.parentKey)) subs.set(s.parentKey, []); subs.get(s.parentKey).push(s); }
@@ -1469,9 +1547,10 @@
     r.root.setAttribute('aria-pressed', String(sel));
     const num = t('sessionN', { n: labelNum(s.label) || '' }).trim();
     setText(r.num, num);
-    const stText = ask ? t('stAsk') : !isOn ? t('stOff') : working ? t('stWork') : t('stIdle');
+    const broke = !working && !ask && isOn && sessionBroke(s.key);
+    const stText = ask ? t('stAsk') : !isOn ? t('stOff') : working ? t('stWork') : broke ? t('stBroke') : t('stIdle');
     setText(r.status, stText);
-    r.status.className = 'status ' + (ask ? 'wait' : !isOn ? 'off' : working ? 'work' : 'idle');
+    r.status.className = 'status ' + (ask ? 'wait' : !isOn ? 'off' : working ? 'work' : broke ? 'broke' : 'idle');
     const task = taskOf(s);
     setText(r.task, task || t('noTask'));
     setCls(r.task, 'ph', !task);
@@ -1686,6 +1765,12 @@
         const title = (m ? m[3] : '').replace(/^"([\s\S]*)"$/, '$1');
         const files = Array.isArray(ev.files) ? ev.files : [];
         return { parts: P({ b: lbl ? who(lbl) : t('someone') }, t('finishedSet'), { seq: '#' + (ev.seq || (m && m[1]) || '') }), pq: title, chips: files, more: Math.max(0, (ev.count || 0) - files.length), cls: 'csrow' };
+      }
+      case 'decision': {
+        const lbl = ev.label || ev.user || '';
+        const body = (ev.text || '').replace(/^[^:]*:\s*/, ''); // strip the leading "label: "
+        const files = Array.isArray(ev.files) ? ev.files : [];
+        return { parts: P({ b: lbl ? who(lbl) : t('someone') }, t('sharedDecision'), body), chips: files, cls: 'csrow' };
       }
       case 'undo': {
         const files = Array.isArray(ev.files) ? ev.files : [];
@@ -2270,7 +2355,7 @@
   }
 
   // ================= change set timeline =================
-  const TL = { list: [], git: undefined, loaded: false, err: '', primed: false, seen: new Set(), confirm: null, busy: null, results: new Map(), timer: 0, inflight: false, again: false };
+  const TL = { list: [], git: undefined, loaded: false, err: '', primed: false, seen: new Set(), confirm: null, confirmBack: null, busy: null, results: new Map(), preview: new Map(), prevOpen: new Set(), timer: 0, inflight: false, again: false };
   const RESULT_MS = 60 * 1000;
   const GIT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M2.5 12h5.9M15.6 12h5.9"/></svg>';
   function loadTimeline() {
@@ -2286,7 +2371,7 @@
         TL.err = '';
       }))
       .catch((e) => { TL.err = e && e.message && !/fetch/i.test(e.message) ? e.message : t('tlFail'); })
-      .then(() => { TL.inflight = false; TL.loaded = true; renderTimeline(); if (TL.again) { TL.again = false; loadTimeline(); } });
+      .then(() => { TL.inflight = false; TL.loaded = true; renderTimeline(); markDirty('sessions'); if (TL.again) { TL.again = false; loadTimeline(); } });
   }
   function refreshTimelineSoon() { clearTimeout(TL.timer); TL.timer = setTimeout(loadTimeline, 250); }
   setInterval(() => { if (!DEMO && S.conn === 'open' && !document.hidden) loadTimeline(); }, 10000);
@@ -2331,7 +2416,7 @@
       const seq = Number(c.seq);
       live.add(seq);
       const res = TL.results.get(seq) || null;
-      const sig = JSON.stringify([c, TL.confirm === seq, TL.busy === seq, res, c.label ? who(c.label) : '']);
+      const sig = JSON.stringify([c, TL.confirm === seq, TL.confirmBack === seq, TL.busy === seq, res, TL.prevOpen.has(seq), TL.preview.get(seq) || null, c.label ? who(c.label) : '']);
       let n = csNodes.get(seq);
       if (!n || n.sig !== sig) {
         const fresh = TL.primed && !TL.seen.has(seq);
@@ -2371,6 +2456,8 @@
     top.append(tm);
     if (open) top.append(el('span', 'cs-st open', t('inProgress')));
     else if (c.undone) top.append(el('span', 'cs-st undone', t('undone')));
+    else if (c.check && c.check.ok === true) top.append(el('span', 'cs-st works', t('appWorks')));
+    else if (c.check && c.check.ok === false) top.append(el('span', 'cs-st broke', t('appBroke')));
     const tt = csTitle(c);
     const title = el('div', 'cs-title' + (tt.ph ? ' ph' : ''), tt.t);
     if (c.prompt) title.title = c.prompt;
@@ -2388,16 +2475,29 @@
       right.append(cm);
     }
     const asking = canUndo(c) && TL.confirm === seq;
-    if (canUndo(c) && !asking) {
-      const b = el('button', 'btn ghost', TL.busy === seq ? t('undoing') : t('undo'));
-      b.type = 'button';
-      b.disabled = TL.busy === seq;
-      b.title = t('undoN', { n: seq });
-      b.addEventListener('click', () => { TL.confirm = seq; TL.results.delete(seq); renderTimeline(); });
+    const askingBack = canUndo(c) && TL.confirmBack === seq;
+    const busy = TL.busy === seq;
+    // "What changed" (before/after preview) — available for any set with contents
+    if (c.kind !== 'undo' && c.files && c.files.length) {
+      const on = TL.prevOpen.has(seq);
+      const pv = el('button', 'btn link', on ? t('hideChanged') : t('whatChanged'));
+      pv.type = 'button';
+      pv.addEventListener('click', () => { if (on) { TL.prevOpen.delete(seq); } else { TL.prevOpen.add(seq); loadPreview(seq); } renderTimeline(); });
+      right.append(pv);
+    }
+    if (canUndo(c) && !asking && !askingBack) {
+      const gb = el('button', 'btn ghost', t('goBack'));
+      gb.type = 'button'; gb.disabled = busy; gb.title = t('goBackN', { n: seq });
+      gb.addEventListener('click', () => { TL.confirmBack = seq; TL.confirm = null; TL.results.delete(seq); renderTimeline(); });
+      right.append(gb);
+      const b = el('button', 'btn ghost', busy ? t('undoing') : t('undo'));
+      b.type = 'button'; b.disabled = busy; b.title = t('undoN', { n: seq });
+      b.addEventListener('click', () => { TL.confirm = seq; TL.confirmBack = null; TL.results.delete(seq); renderTimeline(); });
       right.append(b);
     }
     if (right.childNodes.length) foot.append(right);
     if (foot.childNodes.length) root.append(foot);
+    if (TL.prevOpen.has(seq)) root.append(previewBox(seq));
     if (asking) {
       const ask = el('div', 'ask');
       ask.append(el('span', null, t('undoAsk', { n: seq })));
@@ -2409,8 +2509,87 @@
       root.append(ask);
       setTimeout(() => yes.focus({ preventScroll: true }), 30);
     }
-    if (res) root.append(undoResult(res));
+    if (askingBack) {
+      const ask = el('div', 'ask');
+      ask.append(el('span', null, t('goBackAsk')));
+      const yes = el('button', 'btn danger', t('yesGoBack')); yes.type = 'button';
+      const no = el('button', 'btn plain', t('no')); no.type = 'button';
+      yes.addEventListener('click', () => doRestore(seq));
+      no.addEventListener('click', () => { TL.confirmBack = null; renderTimeline(); });
+      ask.append(yes, no);
+      root.append(ask);
+      setTimeout(() => yes.focus({ preventScroll: true }), 30);
+    }
+    if (res) root.append(res.restore ? restoreResult(res) : undoResult(res));
     return root;
+  }
+  // before/after preview: a list of files with how many lines came and went, no diff jargon
+  function previewBox(seq) {
+    const box = el('div', 'cs-prev');
+    const p = TL.preview.get(seq);
+    if (!p || p.loading) { box.append(el('div', 'meta', t('prevLoading'))); return box; }
+    if (p.error) { box.append(el('div', 'meta', t('prevFail'))); return box; }
+    const files = p.files || [];
+    if (!files.length) { box.append(el('div', 'meta', t('prevNone'))); return box; }
+    for (const f of files) {
+      const row = el('div', 'row');
+      row.append(el('span', 'nm', f.path));
+      const meta = el('span', 'meta');
+      if (f.binary) meta.append(t('prevBinary'));
+      else if (f.deleted) meta.append(t('prevDeleted'));
+      else {
+        const bits = [];
+        if (f.created) bits.push(el('span', 'add', t('prevNew')));
+        if (f.added) bits.push(el('span', 'add', t('prevAdded', { n: f.added })));
+        if (f.removed) bits.push(el('span', 'del', t('prevRemoved', { n: f.removed })));
+        if (!bits.length) meta.append(t('prevNone'));
+        else bits.forEach((b, i) => { if (i) meta.append(' · '); meta.append(b); });
+      }
+      row.append(meta);
+      box.append(row);
+    }
+    return box;
+  }
+  async function loadPreview(seq) {
+    if (TL.preview.get(seq) && TL.preview.get(seq).files) return; // cached
+    TL.preview.set(seq, { loading: true });
+    try {
+      if (DEMO) { TL.preview.set(seq, { files: demoPreview(seq) }); }
+      else {
+        const r = await fetch(BASE + 'api/changesets/preview?seq=' + seq, { headers: { 'x-kopa-token': token }, cache: 'no-store' });
+        const d = await r.json().catch(() => ({}));
+        TL.preview.set(seq, r.ok && !d.error ? { files: d.files || [] } : { error: (d && d.error) || 'HTTP ' + r.status });
+      }
+    } catch (e) { TL.preview.set(seq, { error: t('prevFail') }); }
+    renderTimeline();
+  }
+  function restoreResult(r) {
+    const box = el('div', 'res ' + (r.error ? 'err' : (r.count ? 'ok' : 'err')));
+    if (r.error) { box.append(el('div', null, t('undoFail') + r.error)); return box; }
+    box.append(el('div', null, r.count ? t('restoreDone', { n: r.count }) : t('restoreNone')));
+    if (Array.isArray(r.kept) && r.kept.length) box.append(el('div', 'kept', t('restoreKept', { n: r.kept.length })));
+    if (r.stoppedAt) box.append(el('div', 'kept', t('restoreStopped', { n: r.stoppedAt.seq, why: r.stoppedAt.error || '' })));
+    return box;
+  }
+  async function doRestore(seq) {
+    if (TL.busy != null) return;
+    TL.busy = seq; TL.confirmBack = null; renderTimeline();
+    let r;
+    try {
+      if (DEMO) { await new Promise((ok) => setTimeout(ok, 500)); r = demoRestore(seq); }
+      else {
+        const res = await fetch(BASE + 'api/changesets/restore', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-kopa-token': token },
+          body: JSON.stringify({ seq, from: me || (LANG === 'lv' ? 'panelis' : 'panel') }),
+        });
+        const d = await res.json().catch(() => ({}));
+        r = res.ok && !d.error ? d : { error: (d && d.error) || 'HTTP ' + res.status };
+      }
+    } catch (e) { r = { error: t('noHub') }; }
+    TL.busy = null;
+    TL.results.set(seq, Object.assign({ restore: true }, r, { ts: Date.now() }));
+    renderTimeline();
+    if (!DEMO) loadTimeline();
   }
   function undoResult(r) {
     const box = el('div', 'res ' + (r.error ? 'err' : 'ok'));
@@ -2449,7 +2628,7 @@
     renderTimeline();
     if (!DEMO) loadTimeline();
   }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && TL.confirm != null) { TL.confirm = null; renderTimeline(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (TL.confirm != null || TL.confirmBack != null)) { TL.confirm = null; TL.confirmBack = null; renderTimeline(); } });
 
   // ================= demo (?demo=1): fake team, no hub =================
   let demoSeqN = 0, demoTick = 0, demoOpen = null, demoEv = 0;
@@ -2480,6 +2659,16 @@
     TL.list.unshift({ seq: n, kind: 'undo', status: 'closed', user: me, label: null, prompt: null, undoOf: c.seq, startedAt: Date.now(), endedAt: Date.now(), undone: false, undoneBy: null, commit: demoHash(), files: done.map((p) => ({ path: p, writes: 1 })) });
     demoEvent({ kind: 'undo', user: me, seq: c.seq, files: done, kept, text: t('dUndidText', { u: me, n: c.seq }) });
     return { ok: true, seq: c.seq, done, kept };
+  }
+  function demoPreview(seq) {
+    const c = TL.list.find((x) => Number(x.seq) === Number(seq));
+    if (!c) return [];
+    return (c.files || []).map((f, i) => ({ path: f.path, created: !!f.created, deleted: false, binary: false, added: f.created ? 12 + i * 7 : 4 + i * 3, removed: f.created ? 0 : 1 + i }));
+  }
+  function demoRestore(seq) {
+    const later = TL.list.filter((x) => Number(x.seq) > Number(seq) && x.kind !== 'undo' && !x.undone && x.status === 'closed');
+    for (const x of later) { x.undone = true; x.undoneBy = me; }
+    return { ok: true, seq: Number(seq), count: later.length, kept: [], stoppedAt: null };
   }
   // demo content in both languages (?demo=1&lang=en shows a fully English demo)
   const DM = LANG === 'lv' ? {
@@ -2572,9 +2761,9 @@
       cs(6, 'anna#1', DM.a1Task, ['src/product.css', 'product.html'], 0, { status: 'open', startedAt: now - 70000, endedAt: null, commit: null }),
       cs(5, null, null, ['src/styles.css', 'src/components/button.css'], 3 * m, { kind: 'undo', user: 'anna', undoOf: 4 }),
       cs(4, 'janis#1', DM.p4, ['src/styles.css', 'src/components/button.css'], 6 * m, { undone: true, undoneBy: 'anna' }),
-      cs(3, 'anna#2', DM.p3, ['+test/cart.test.js', 'package.json'], 9 * m),
-      cs(2, 'janis#1', DM.p2, ['src/checkout.js', '+api/pay.js', '+.env.example'], 14 * m),
-      cs(1, 'anna#1', DM.p1, ['+product.html', '+src/product.css', 'src/main.js'], 21 * m),
+      cs(3, 'anna#2', DM.p3, ['+test/cart.test.js', 'package.json'], 9 * m, { sessionKey: 'k-a2', check: { ok: false, kind: 'devstart' } }),
+      cs(2, 'janis#1', DM.p2, ['src/checkout.js', '+api/pay.js', '+.env.example'], 14 * m, { sessionKey: 'k-j1', check: { ok: true, kind: 'typecheck' } }),
+      cs(1, 'anna#1', DM.p1, ['+product.html', '+src/product.css', 'src/main.js'], 21 * m, { sessionKey: 'k-a1', check: { ok: true, kind: 'devstart' } }),
     ];
     TL.git = { branch: 'kopa/live' };
     demoSeqN = 6;

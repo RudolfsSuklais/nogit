@@ -4,7 +4,7 @@ argument-hint: "[change set number]"
 allowed-tools: Bash(node *)
 ---
 
-A change set is everything one session changed during one prompt. Numbers come from `/kopa:log`.
+A change set is everything one session changed during one prompt. Numbers come from `/nogit:log`.
 
 1. If the user gave a number, undo that set. If they gave none and clearly mean their own last change, run without a number (it takes their own newest set). If it is unclear which set they mean, run `node "${CLAUDE_PLUGIN_ROOT}/dist/kopa.cjs" log --n 10` first, show it, and ask which number.
 2. Run with the Bash tool from the current project folder (leave the number out for "my last one"):
