@@ -1,0 +1,2842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7FB">
+<link rel="icon" id="fav" href="data:,">
+<title>nogit</title>
+<style>
+  :root {
+    --page: #F6F7FB;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --ink-2: #4A5468;
+    --ink-3: #6E778C;
+    --ink-4: #9AA2B3;
+    --soft: #F1F3F8;
+    --soft-2: #E8EBF2;
+    --brand: #635BFF;
+    --brand-ink: #4C44E0;
+    --brand-soft: #EEEDFF;
+    --teal: #10A595; --teal-soft: #E2F6F2; --teal-ink: #0B7A6E;
+    --coral: #FF6B4A; --coral-soft: #FFEEE9; --coral-ink: #C2410C;
+    --sun: #FFC533; --sun-soft: #FFF6DB; --sun-ink: #8A5A00;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --amber: #E8890C;
+    --amber-ink: #9A5A06;
+    --amber-soft: #FFF4E2;
+    --green: #17A363;
+    --green-soft: #E6F7EE;
+    --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 6px 24px rgba(17, 24, 39, .06);
+    --shadow-lift: 0 2px 4px rgba(17, 24, 39, .05), 0 14px 36px rgba(17, 24, 39, .10);
+    --r-xl: 24px; --r-lg: 20px; --r-md: 14px;
+    --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(.32, .72, 0, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink); }
+  body { font: 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow: hidden; font-feature-settings: "cv11", "ss01"; }
+  button, input { font: inherit; color: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+
+  /* ---------------- header ---------------- */
+  header { height: 76px; display: flex; align-items: center; gap: 20px; padding: 0 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand .mark { flex: none; width: 34px; height: 34px; display: block; }
+  .brand .mark svg, .j-logo svg { display: block; width: 100%; height: 100%; }
+  .brand .logo { font-size: 24px; font-weight: 760; letter-spacing: -.04em; color: var(--ink); line-height: 1; }
+  .brand .sep { color: var(--ink-4); font-size: 22px; font-weight: 300; margin: 0 2px; }
+  .brand .project { font-size: 18px; font-weight: 600; color: var(--ink-2); letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .conn.open { background: var(--green-soft); color: var(--green); }
+  .conn.connecting { background: var(--soft-2); color: var(--ink-2); }
+  .conn.closed { background: var(--amber-soft); color: var(--amber-ink); }
+
+  /* conflict setting */
+  .cmode { display: flex; align-items: center; gap: 12px; }
+  .cmode .cm-l { color: var(--ink-2); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .cm-seg { position: relative; display: flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--soft-2); }
+  .cm-seg button {
+    position: relative; z-index: 1; border: 0; background: transparent; height: 32px; padding: 0 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+    transition: color .25s var(--ease), background-color .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .cm-seg button:hover { color: var(--ink); }
+  .cm-seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,.08), 0 2px 8px rgba(17,24,39,.06); }
+  .cm-seg button:disabled { cursor: default; opacity: .55; }
+  .cmode-phone { display: none; }
+  .lang { flex: none; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--soft-2); }
+  .lang button { border: 0; background: transparent; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--ink-3); cursor: pointer; }
+  .lang button:hover { color: var(--ink); }
+  .lang button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,.08); cursor: default; }
+  .j-lang { position: absolute; top: 24px; right: 28px; }
+
+  /* ---------------- layout ---------------- */
+  main {
+    display: grid; grid-template-columns: minmax(300px, .82fr) minmax(0, 1.3fr) minmax(360px, 410px); grid-template-areas: "s t f";
+    gap: 24px; height: calc(100% - 76px); padding: 0 28px 24px;
+  }
+  #sessionsPane { grid-area: s; overflow: auto; padding: 4px 4px 40px; margin: -4px; min-width: 0; }
+  #tlPane { grid-area: t; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+  #feedPane { grid-area: f; }
+  #feedPane { min-height: 0; display: flex; flex-direction: column; background: var(--card); border-radius: var(--r-xl); box-shadow: var(--shadow); overflow: hidden; }
+  .tabs { display: none; }
+
+  /* ---------------- people ---------------- */
+  #people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; align-items: start; }
+  .person-head { display: flex; align-items: center; gap: 12px; padding: 4px 4px 14px; }
+  .av {
+    flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--c, #8A93A6); color: #fff; font-weight: 650; font-size: 16px; letter-spacing: -.01em;
+  }
+  .av.sm { width: 32px; height: 32px; font-size: 13px; }
+  .av.xs { width: 20px; height: 20px; font-size: 10.5px; }
+  .av.sys { background: var(--soft-2); color: var(--ink-2); }
+  .av.ai { background: #EEEDFF; color: var(--brand-ink); font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+  .person-head .nm { font-size: 19px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+  .person-head .st { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+  .person-head .st.on { color: var(--green); }
+  .cards { display: grid; gap: 14px; }
+  .calm { color: var(--ink-3); font-size: 14px; padding: 2px 4px 0; }
+  .person > .cards:empty { display: none; }
+  .person > .cards + .idle { margin-top: 12px; }
+  .person > .cards:empty + .idle { margin-top: 0; }
+
+  /* idle sessions: one compact list instead of full cards */
+  .idle { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
+  .idle-head {
+    display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left;
+    padding: 13px 16px 13px 18px; font-size: 14px; font-weight: 600; color: var(--ink-2);
+  }
+  .idle-head:hover { color: var(--ink); }
+  .idle-head .chev { margin-left: auto; flex: none; color: var(--ink-4); transition: transform .3s var(--ease); }
+  .idle.open .idle-head .chev { transform: rotate(180deg); }
+  .idle-list { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+  .idle.open .idle-list { grid-template-rows: 1fr; }
+  .idle-list > div { min-height: 0; overflow: hidden; }
+  .irow {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: baseline; width: 100%; border: 0; background: transparent;
+    padding: 10px 16px 10px 18px; cursor: pointer; text-align: left; font-size: 14px; border-top: 1px solid var(--soft);
+    transition: background-color .2s var(--ease);
+  }
+  .irow:hover { background: #FAFBFD; }
+  .irow.selected { background: var(--cs); }
+  .irow .n { color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+  .irow .t { color: var(--ink); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .irow .t.ph { color: var(--ink-3); font-weight: 500; }
+  .irow .w { color: var(--ink-4); font-size: 12.5px; white-space: nowrap; font-weight: 500; }
+
+  /* many sessions on screen: tighter cards */
+  #people.dense { gap: 26px 24px; }
+  .dense .cards { gap: 12px; }
+  .dense .card { padding: 15px 18px 16px; gap: 6px; border-radius: var(--r-lg); }
+  .dense .task { font-size: 17px; }
+  .dense .quote { display: block; white-space: nowrap; text-overflow: ellipsis; padding: 8px 12px; border-bottom: 0; font-size: 13.5px; margin-top: 2px; }
+  .dense .quote:empty { display: none; }
+  .dense .person-head { padding-bottom: 12px; }
+
+  /* phone: jump between people */
+  #pswitch { display: none; }
+
+  /* ---------------- session card ---------------- */
+  .card {
+    background: var(--card); border-radius: var(--r-xl); box-shadow: var(--shadow); padding: 18px 20px 18px;
+    display: grid; gap: 8px; cursor: pointer; outline: none;
+    transition: box-shadow .3s var(--ease), transform .3s var(--ease);
+  }
+  .card:hover { box-shadow: var(--shadow-lift); }
+  .card:focus-visible { box-shadow: var(--shadow-lift), 0 0 0 3px rgba(99, 91, 255, .25); }
+  .card.selected { box-shadow: var(--shadow-lift), 0 0 0 2px var(--c); }
+  .card .top { display: flex; align-items: center; gap: 10px; }
+  .card .num { font-size: 14px; font-weight: 600; color: var(--ink-3); }
+  .status { margin-left: auto; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 650; }
+  .status.work { background: var(--cs); color: var(--ci); }
+  .status.idle, .status.off { background: var(--soft); color: var(--ink-3); }
+  .status.wait { background: var(--amber-soft); color: var(--amber-ink); }
+  .status.broke { background: var(--coral-soft); color: var(--coral-ink); }
+  .status.broke::before { content: "✗"; font-weight: 900; margin-right: 5px; }
+  /* "needs you" lane at the top of the people column */
+  .needs { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 12px; border-left: 6px solid var(--coral); display: grid; gap: 7px; }
+  .needs h3 { margin: 0; font-size: 13px; font-weight: 750; letter-spacing: .02em; text-transform: uppercase; color: var(--coral-ink); display: flex; align-items: center; gap: 7px; }
+  .needs h3 .n { background: var(--coral); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .needs .ny { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+  .needs .ny .d { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); flex: none; }
+  .needs .ny.blk .d { background: var(--amber); }
+  .needs .ny.apr .d { background: var(--brand, #635BFF); }
+  /* one pulse per person (the avatar ring), not one per card */
+  .person-head .av { position: relative; transition: filter .4s var(--ease), opacity .4s var(--ease); }
+  .person.working .person-head .av::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--c); opacity: 0;
+    animation: ring 2.6s ease-out infinite;
+  }
+  @keyframes ring {
+    0% { opacity: .55; transform: scale(.94); }
+    70%, 100% { opacity: 0; transform: scale(1.22); }
+  }
+  .person.off .person-head .av { filter: grayscale(1); opacity: .5; }
+  .person.off .person-head .nm { color: var(--ink-2); }
+  .person.off .card, .person.off .idle { opacity: .62; }
+  .task { font-size: 20px; font-weight: 650; letter-spacing: -.022em; line-height: 1.28; color: var(--ink); text-wrap: pretty; }
+  .task.ph { color: var(--ink-3); font-weight: 550; }
+  .now { font-size: 14px; color: var(--ink-3); display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+  .now .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .now .what b { color: var(--ink-2); font-weight: 600; }
+  .now .when { margin-left: auto; flex: none; }
+  .quote {
+    margin-top: 4px; background: var(--soft); border-radius: var(--r-md); padding: 10px 14px 0; border-bottom: 10px solid transparent; color: var(--ink-2); font-size: 14px; line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .quote:empty { display: none; }
+  .helpers-t { border: 0; background: transparent; padding: 0; cursor: pointer; font-size: 13.5px; color: var(--ink-3); text-align: left; display: flex; gap: 6px; align-items: center; }
+  .helpers-t b { color: var(--ink-2); font-weight: 600; }
+  .helpers-t:hover b { color: var(--ink); }
+  .helpers-t .chev { color: var(--ink-4); transition: transform .3s var(--ease); }
+  .helpers.open .helpers-t .chev { transform: rotate(180deg); }
+  .helpers:not(.open) .helper.more { display: none; }
+  .helper.more { padding-left: 12px; }
+  .helper { font-size: 13.5px; color: var(--ink-3); display: flex; gap: 6px; min-width: 0; }
+  .helper b { color: var(--ink-2); font-weight: 600; flex: none; }
+  .helper span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .helpers:empty { display: none; }
+  .helpers { display: grid; gap: 2px; }
+  .clash { margin-top: 4px; background: var(--amber-soft); color: var(--amber-ink); border-radius: var(--r-md); padding: 10px 14px; font-size: 14px; font-weight: 550; line-height: 1.4; }
+  .clash:empty { display: none; }
+  .clash.latest { font-weight: 500; }
+  .clash .wl { display: block; margin-top: 4px; font-weight: 650; }
+
+  /* ---------------- connection bar ---------------- */
+  #net {
+    position: fixed; top: 16px; left: 50%; z-index: 60; transform: translate(-50%, -80px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px);
+    background: var(--ink); color: #fff; border-radius: 999px; padding: 11px 20px 11px 16px; font-size: 14px; font-weight: 600;
+    box-shadow: var(--shadow-lift); transition: transform .5s var(--ease), opacity .4s var(--ease);
+  }
+  #net .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #FFB648; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+  body.net-lost #net { transform: translate(-50%, 0); opacity: 1; }
+  body.net-stale #net .dot { animation: none; }
+  body.net-lost header .cmode { visibility: hidden; }
+  body.net-lost #people, body.net-lost #feed { opacity: .55; transition: opacity .4s var(--ease); }
+  body.net-lost .status.work { background: var(--soft); color: var(--ink-3); }
+  body.net-lost .person.working .person-head .av::after { animation: none; opacity: 0; }
+
+  .empty { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--shadow); padding: 28px; max-width: 560px; }
+  .empty h2 { margin: 0 0 6px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+  .empty p { margin: 0; color: var(--ink-2); }
+  .empty code { display: inline-block; margin-top: 12px; background: var(--soft); border-radius: 10px; padding: 8px 12px; font: 600 15px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
+
+  /* ---------------- feed ---------------- */
+  .feed-top { display: flex; align-items: center; gap: 12px; padding: 20px 22px 10px; }
+  .feed-top h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.02em; }
+  .toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; cursor: pointer; color: var(--ink-2); font-size: 13.5px; font-weight: 550; padding: 4px 0; }
+  .toggle .sw { width: 34px; height: 20px; border-radius: 999px; background: var(--soft-2); position: relative; transition: background-color .25s var(--ease); }
+  .toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(17,24,39,.2); transition: transform .25s var(--ease); }
+  .toggle.on .sw { background: var(--amber); }
+  .toggle.on .sw::after { transform: translateX(14px); }
+  #feed { flex: 1; min-height: 0; overflow: auto; padding: 4px 12px 12px; overscroll-behavior: contain; }
+  .ev { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px; border-radius: 16px; }
+  .ev.in { animation: evin .35s var(--ease); }
+  @keyframes evin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .ev .s { font-size: 15px; line-height: 1.42; color: var(--ink-2); padding-top: 5px; word-break: break-word; }
+  .ev .s b { color: var(--ink); font-weight: 650; }
+  .ev .tm { font-size: 12.5px; color: var(--ink-4); padding-top: 7px; white-space: nowrap; font-weight: 500; }
+  .ev .bubble { margin-top: 6px; background: var(--soft); border-radius: 14px 14px 14px 6px; padding: 9px 13px; color: var(--ink); font-size: 15px; display: inline-block; max-width: 100%; }
+  .ev.conflict { background: var(--amber-soft); }
+  .ev.conflict .s { color: #5C3A0A; }
+  .ev.conflict .s b { color: #3D2605; }
+  .ev.cancelled { background: transparent; }
+  .ev.cancelled .s, .ev.cancelled .s b { color: var(--ink-3); font-weight: 500; }
+  .ev .s .q { color: var(--ink-3); }
+  .ev .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 650; background: var(--amber-soft); color: var(--amber-ink); margin-right: 6px; vertical-align: 1px; }
+  .feed-empty { color: var(--ink-3); padding: 18px 10px; font-size: 14.5px; }
+
+  /* ---------------- composer ---------------- */
+  #composer { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--soft); background: var(--card); }
+  .targets { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 10px; }
+  .targets::-webkit-scrollbar { display: none; }
+  .tchip {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 6px; border-radius: 999px; border: 0;
+    background: var(--soft); color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .tchip.all { padding-left: 12px; }
+  .tchip:hover { background: var(--soft-2); }
+  .tchip.on { background: var(--cs, #E4E7FF); color: var(--ci, var(--brand-ink)); }
+  .tchip.all.on { background: var(--ink); color: #fff; }
+  .inrow { display: flex; gap: 8px; align-items: center; }
+  #msg {
+    flex: 1; min-width: 0; height: 46px; border: 0; outline: none; border-radius: 999px; background: var(--soft); padding: 0 18px;
+    font-size: 15px; color: var(--ink); transition: box-shadow .2s var(--ease), background-color .2s var(--ease);
+  }
+  #msg::placeholder { color: var(--ink-3); }
+  .inrow { position: relative; }
+  .kbd {
+    position: absolute; right: 68px; top: 50%; transform: translateY(-50%); pointer-events: none;
+    min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--card); color: var(--ink-3);
+    font: 600 12px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; box-shadow: 0 0 0 1px var(--soft-2);
+    transition: opacity .2s var(--ease);
+  }
+  #msg:focus ~ .kbd, #msg:not(:placeholder-shown) ~ .kbd { opacity: 0; }
+  #msg:focus { background: #fff; box-shadow: 0 0 0 2px rgba(99, 91, 255, .35); }
+  #send {
+    flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer;
+    transition: transform .2s var(--ease), opacity .2s var(--ease), background-color .2s;
+  }
+  #send:hover:not(:disabled) { background: var(--brand-ink); }
+  #send:active:not(:disabled) { transform: scale(.94); }
+  #send:disabled { opacity: .35; cursor: default; }
+  .note { color: var(--amber-ink); font-size: 13px; padding: 0 4px 8px; }
+  .note:empty { display: none; }
+
+  /* ---------------- toasts ---------------- */
+  #toasts { position: fixed; left: 28px; bottom: 24px; display: grid; gap: 10px; z-index: 50; width: 420px; max-width: calc(100vw - 520px); pointer-events: none; }
+  .toast {
+    pointer-events: auto; cursor: pointer; background: var(--card); border-radius: var(--r-lg); padding: 14px 16px; box-shadow: var(--shadow-lift);
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start;
+    opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .35s var(--ease), transform .35s var(--ease);
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast .ic { width: 36px; height: 36px; border-radius: 12px; background: var(--amber-soft); color: var(--amber); display: grid; place-items: center; }
+  .toast .tt { font-weight: 650; font-size: 15px; letter-spacing: -.01em; color: var(--ink); }
+  .toast .tb { color: var(--ink-2); font-size: 14px; line-height: 1.45; margin-top: 2px; }
+
+  /* ---------------- token gate ---------------- */
+  #gate { position: fixed; inset: 0; background: var(--page); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  #gate.show { display: flex; }
+  #gate form { width: 100%; max-width: 380px; background: var(--card); border-radius: var(--r-xl); box-shadow: var(--shadow-lift); padding: 28px; display: grid; gap: 14px; }
+  #gate h1 { font-size: 22px; margin: 0; letter-spacing: -.03em; font-weight: 700; }
+  #gate p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  #gate input { height: 48px; border: 0; border-radius: 14px; background: var(--soft); padding: 0 16px; outline: none; font-size: 15px; }
+  #gate input:focus { background: #fff; box-shadow: 0 0 0 2px rgba(99, 91, 255, .35); }
+  #gate button { height: 48px; border-radius: 999px; border: 0; background: var(--brand); color: #fff; font-weight: 650; font-size: 15px; cursor: pointer; }
+  #gate .err { color: var(--amber-ink); font-size: 13.5px; }
+  #gate .err:empty { display: none; }
+
+  /* ---------------- host invite banner ---------------- */
+  .invite { display: none; align-items: center; gap: 12px; background: var(--card); border-radius: 999px; box-shadow: var(--shadow); padding: 8px 8px 8px 22px; margin: 0 0 24px; }
+  .invite.show { display: flex; }
+  .invite .i-t { font-weight: 650; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+  .invite .i-name { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--soft); transition: box-shadow .2s var(--ease), background-color .2s var(--ease); }
+  .invite .i-name:focus-within { background: #fff; box-shadow: 0 0 0 2px rgba(99, 91, 255, .35); }
+  .invite .i-name span { color: var(--ink-3); font-size: 13px; font-weight: 500; }
+  .invite .i-name input { border: 0; outline: 0; background: transparent; width: 9ch; min-width: 5ch; font-weight: 650; font-size: 14px; padding: 0; }
+  .invite .i-link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: 13.5px; border: 0; background: transparent; text-align: left; cursor: pointer; padding: 0; }
+  .invite .i-link:hover { color: var(--ink-2); }
+  .btn-copy {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: var(--brand); color: #fff;
+    font-weight: 650; cursor: pointer; transition: background-color .25s var(--ease), transform .2s var(--ease);
+  }
+  .btn-copy:hover { background: var(--brand-ink); }
+  .btn-copy:active { transform: scale(.98); }
+  .btn-copy.done, .btn-copy.done:hover { background: var(--green); }
+  .invite .btn-copy { height: 40px; padding: 0 18px; font-size: 14px; }
+  /* the sessions column is narrow in the three column layout: the banner stacks */
+  @media (min-width: 821px) {
+    .invite { border-radius: var(--r-lg); flex-wrap: wrap; padding: 14px 16px; gap: 10px 12px; }
+    .invite .i-name { flex: 1; }
+    .invite .i-name input { flex: 1; width: auto; }
+    .invite .i-link { flex-basis: 100%; }
+    .invite .btn-copy { flex-basis: 100%; }
+  }
+
+  /* ---------------- join screen ---------------- */
+  #join { position: fixed; inset: 0; z-index: 90; background: var(--page); overflow: auto; display: none; transition: opacity .5s var(--ease); }
+  body.joining #join { display: block; }
+  #join.leaving { opacity: 0; pointer-events: none; }
+  .j-logo { position: absolute; top: 24px; left: 28px; font-size: 22px; font-weight: 760; letter-spacing: -.04em; display: flex; align-items: center; gap: 10px; }
+  .j-logo .mark { width: 30px; height: 30px; }
+  .j-wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 72px 20px 36px; opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+  #join.ready .j-wrap { opacity: 1; transform: none; }
+  .j-card { width: 100%; max-width: 560px; background: var(--card); border-radius: 28px; box-shadow: var(--shadow-lift); padding: 44px 44px 30px; text-align: center; }
+  .j-avs { display: flex; justify-content: center; align-items: center; height: 96px; margin-bottom: 22px; }
+  .j-avs .av { width: 76px; height: 76px; font-size: 30px; border: 4px solid var(--card); box-sizing: content-box; position: relative; }
+  .j-avs .j-me { margin-left: 14px; background: var(--cs); color: var(--ci); z-index: 1; transition: margin-left .8s var(--ease), background-color .5s var(--ease), color .5s var(--ease); }
+  .j-avs .j-me::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px dashed var(--c); opacity: .5; animation: jspin 24s linear infinite; transition: opacity .7s var(--ease), inset .7s var(--ease); }
+  @keyframes jspin { to { transform: rotate(360deg); } }
+  .joined .j-avs .j-me { margin-left: -22px; background: var(--c); color: #fff; }
+  .joined .j-avs .j-me::before { border-style: solid; opacity: 0; inset: -18px; }
+  .j-tick { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; border: 3px solid var(--card); display: grid; place-items: center; transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) .45s; }
+  .joined .j-tick { transform: scale(1); }
+  .j-card h1 { margin: 0; font-size: 31px; font-weight: 720; letter-spacing: -.032em; line-height: 1.14; text-wrap: balance; transition: opacity .25s var(--ease); }
+  .j-sub { margin: 12px 0 0; color: var(--ink-2); font-size: 16px; transition: opacity .25s var(--ease); }
+  .j-sub b { color: var(--ink); font-weight: 650; }
+  .j-sub .on { color: var(--green); font-weight: 600; }
+  .j-sub span { white-space: nowrap; }
+  .j-card .fade { opacity: 0; }
+  .j-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .8s var(--ease), opacity .35s var(--ease); }
+  .joined .j-fold { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  .j-step { min-height: 0; overflow: hidden; padding-top: 36px; text-align: left; }
+  .j-card { transition: padding-bottom .8s var(--ease); }
+  .joined .j-card { padding-bottom: 44px; }
+  .j-row { display: flex; align-items: baseline; gap: 12px; padding: 0 4px; }
+  .j-label { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  .j-os { margin-left: auto; border: 0; background: transparent; padding: 0; color: var(--ink-3); font-size: 13.5px; font-weight: 550; cursor: pointer; }
+  .j-os:hover { color: var(--brand-ink); }
+  .j-code {
+    display: block; width: 100%; margin-top: 12px; border: 0; cursor: pointer; text-align: left;
+    background: #0E1726; color: #DCE2F0; border-radius: 20px; padding: 20px 22px;
+    font: 500 14.5px/1.6 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all;
+    transition: background-color .25s var(--ease);
+  }
+  .j-code:hover { background: #162238; }
+  .j-code .u { color: #AFA9FF; }
+  .j-step .btn-copy { width: 100%; height: 58px; margin-top: 12px; font-size: 17px; letter-spacing: -.01em; }
+  .j-quiet { margin: 18px 0 0; color: var(--ink-3); font-size: 14px; text-align: center; }
+  .j-what { margin-top: 8px; text-align: center; }
+  .j-what summary { display: inline-block; list-style: none; cursor: pointer; color: var(--ink-3); font-size: 13.5px; font-weight: 550; border-bottom: 1px dotted var(--ink-4); }
+  .j-what summary::-webkit-details-marker { display: none; }
+  .j-what summary:hover { color: var(--ink-2); }
+  .j-what ol { text-align: left; margin: 16px 0 4px; padding: 16px 18px 16px 38px; background: var(--soft); border-radius: 16px; color: var(--ink-2); font-size: 14px; display: grid; gap: 8px; }
+  .j-wait { margin-top: 28px; display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 15px; font-weight: 500; }
+  .j-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); animation: jbreathe 2.2s ease-in-out infinite; }
+  @keyframes jbreathe {
+    0%, 100% { transform: scale(.8); box-shadow: 0 0 0 0 rgba(var(--crgb), .0); opacity: .65; }
+    50% { transform: scale(1); box-shadow: 0 0 0 7px rgba(var(--crgb), .14); opacity: 1; }
+  }
+  .joined .j-dot { background: var(--green); animation: none; }
+  .j-skip { margin-top: 14px; border: 0; background: transparent; color: var(--ink-3); font-size: 13.5px; cursor: pointer; padding: 6px 10px; border-radius: 999px; transition: opacity .3s var(--ease); }
+  .j-skip:hover { color: var(--ink-2); background: var(--soft-2); }
+  .joined .j-skip { opacity: 0; pointer-events: none; }
+  .toast .tav { width: 36px; height: 36px; font-size: 15px; }
+
+  /* keyboard focus */
+  button:focus-visible, .irow:focus-visible, summary:focus-visible, #gate input:focus-visible {
+    outline: 2px solid var(--brand); outline-offset: 2px;
+  }
+  .cm-seg button:focus-visible, .tchip:focus-visible { outline-offset: 1px; }
+  .idle-head:focus-visible, .irow:focus-visible { outline-offset: -2px; }
+  .j-code:focus-visible { outline-color: #AFA9FF; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #DDE1EA; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+
+  /* ---------------- section titles ---------------- */
+  .sec-h { display: flex; align-items: center; gap: 10px; padding: 2px 4px 14px; min-width: 0; }
+  .sec-h h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.025em; white-space: nowrap; }
+  .sec-h .cnt { font-size: 14px; font-weight: 650; color: var(--ink-3); background: var(--soft-2); border-radius: 999px; padding: 2px 9px; }
+  .sec-h .sub { color: var(--ink-3); font-size: 14px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------------- change set timeline ---------------- */
+  .tl-head { display: flex; align-items: flex-end; gap: 14px; padding: 2px 4px 14px; }
+  .tl-head .tl-tt { min-width: 0; flex: 1; }
+  .tl-head h2 { margin: 0; font-size: 22px; font-weight: 720; letter-spacing: -.03em; line-height: 1.2; }
+  .tl-head p { margin: 3px 0 0; color: var(--ink-3); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gitpill { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 10px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font: 600 13.5px/1 var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .gitpill svg { color: var(--coral); flex: none; }
+  .gitpill.off { font-family: var(--sans); color: var(--ink-3); box-shadow: none; background: var(--soft-2); }
+  #tl { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 32px; margin: -4px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+  #tl > * { flex: none; }
+  .cs {
+    position: relative; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px 14px 24px;
+    display: grid; gap: 8px; overflow: hidden; transition: box-shadow .3s var(--ease), opacity .3s var(--ease);
+  }
+  .cs::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c, var(--ink-4)); }
+  .cs.in { animation: csin .42s var(--ease) both, csglow 1.8s ease-out .1s; }
+  @keyframes csin { from { opacity: 0; transform: translateY(-10px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes csglow { 0% { box-shadow: var(--shadow), 0 0 0 3px rgba(var(--crgb, 99,91,255), .35); } 100% { box-shadow: var(--shadow), 0 0 0 3px rgba(var(--crgb, 99,91,255), 0); } }
+  .cs-top { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 14px; color: var(--ink-3); font-weight: 550; }
+  .cs-seq { font: 700 14px/1 var(--mono); color: var(--ink-2); }
+  .cs-who { display: inline-flex; align-items: center; gap: 7px; color: var(--ci, var(--ink-2)); font-weight: 650; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cs-dot { color: var(--ink-4); }
+  .cs-tm { white-space: nowrap; }
+  .cs-st { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .cs-st.open { background: var(--sun-soft); color: var(--sun-ink); }
+  .cs-st.open::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); animation: blink 1.2s ease-in-out infinite; }
+  .cs-st.undone { background: var(--coral-soft); color: var(--coral-ink); }
+  .cs-st.undo { background: var(--soft); color: var(--ink-2); }
+  .cs-st.works { background: var(--teal-soft); color: #08594F; }
+  .cs-st.broke { background: var(--coral-soft); color: var(--coral-ink); }
+  .cs-st.checking { background: var(--soft); color: var(--ink-3); font-weight: 600; }
+  .cs-st.works::before { content: "✓"; font-weight: 900; }
+  .cs-st.broke::before { content: "✗"; font-weight: 900; }
+  .cs-prev { border-radius: 12px; background: var(--soft-2); padding: 9px 13px; display: grid; gap: 5px; font-size: 14px; color: var(--ink-2); }
+  .cs-prev .row { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+  .cs-prev .nm { font: 600 13px/1.35 var(--mono); color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cs-prev .meta { color: var(--ink-3); white-space: nowrap; font-size: 13px; }
+  .cs-prev .add { color: #0A6A5C; font-weight: 700; } .cs-prev .del { color: var(--coral-ink); font-weight: 700; }
+  .btn.link { background: transparent; color: var(--ink-3); height: 30px; padding: 0 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .btn.link:hover { color: var(--ink); }
+  .cs-title { font-size: 18px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; color: var(--ink); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cs-title.ph { color: var(--ink-2); font-weight: 600; }
+  .cs.undone .cs-title { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(255,107,74,.55); text-decoration-thickness: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; height: 28px; padding: 0 10px; border-radius: 9px; background: var(--soft); color: var(--ink-2); font: 600 13.5px/1 var(--mono); white-space: nowrap; }
+  .chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .chip i { font-style: normal; font-weight: 800; }
+  .chip.new i { color: var(--teal); }
+  .chip.del { color: var(--coral-ink); text-decoration: line-through; }
+  .chip.more { font-family: var(--sans); color: var(--ink-3); }
+  .cs-foot { display: flex; align-items: center; gap: 8px 12px; min-height: 34px; min-width: 0; flex-wrap: wrap; }
+  .cs-foot .chips { flex: 1 1 220px; }
+  .cs-foot .right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: none; }
+  .commit { display: inline-flex; align-items: center; gap: 6px; font: 600 13.5px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .commit svg { color: var(--coral); flex: none; }
+  .commit.wait { font-family: var(--sans); font-weight: 500; }
+  .btn { flex: none; height: 34px; padding: 0 15px; border-radius: 999px; border: 0; cursor: pointer; font-size: 14px; font-weight: 650; white-space: nowrap; transition: background-color .2s var(--ease), color .2s var(--ease), transform .15s var(--ease); }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: var(--soft); color: var(--ink-2); }
+  .btn.ghost:hover { background: var(--coral-soft); color: var(--coral-ink); }
+  .btn.danger { background: var(--coral); color: #fff; }
+  .btn.danger:hover { background: #F0552F; }
+  .btn.plain { background: transparent; color: var(--ink-3); }
+  .btn.plain:hover { color: var(--ink); background: var(--soft); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--coral-soft); border-radius: 14px; padding: 9px 9px 9px 14px; color: #7A2A12; font-size: 15px; font-weight: 550; }
+  .ask span { flex: 1 1 200px; min-width: 0; }
+  .res { border-radius: 14px; padding: 11px 14px; font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
+  .res.ok { background: var(--teal-soft); color: #08594F; }
+  .res.err { background: var(--coral-soft); color: #7A2A12; }
+  .res b { font-weight: 700; }
+  .res .kept { color: #5C3A0A; }
+  .res .kept em { font-style: normal; color: var(--ink-3); }
+  .tl-empty { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 26px 24px; color: var(--ink-2); font-size: 15px; }
+  .tl-empty b { display: block; color: var(--ink); font-size: 18px; font-weight: 650; letter-spacing: -.02em; margin-bottom: 4px; }
+
+  /* ---------------- team lead decisions ---------------- */
+  .decs { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px 8px; margin-bottom: 26px; }
+  .decs .sec-h { padding: 0 2px 6px; }
+  .decs .sec-h h2 { font-size: 17px; }
+  .decs .lead-ic { width: 26px; height: 26px; border-radius: 8px; }
+  .dec { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 9px 2px; border-top: 1px solid var(--soft); }
+  .dec:first-of-type { border-top: 0; }
+  .dec.in { animation: evin .35s var(--ease); }
+  .dec .dt { font-size: 15px; line-height: 1.35; color: var(--ink-2); }
+  .dec .dt b { color: var(--ink); font-weight: 650; }
+  .dec .dr { font-size: 14px; color: var(--ink-3); line-height: 1.4; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .dec .av { margin-top: 1px; }
+  .decs-empty { color: var(--ink-3); font-size: 14.5px; padding: 4px 2px 8px; }
+  .lead-ic { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; }
+  .ev.lead { position: relative; grid-template-columns: 32px minmax(0, 1fr); background: #F5F4FF; box-shadow: inset 0 0 0 1.5px rgba(99, 91, 255, .28); margin: 4px 0; padding: 12px 10px; }
+  .ev.lead.in { animation: evin .35s var(--ease), leadpop 1.6s ease-out .1s; }
+  @keyframes leadpop { 0% { box-shadow: inset 0 0 0 1.5px rgba(99,91,255,.28), 0 0 0 4px rgba(99,91,255,.22); } 100% { box-shadow: inset 0 0 0 1.5px rgba(99,91,255,.28), 0 0 0 4px rgba(99,91,255,0); } }
+  .ev.lead .tm { position: absolute; top: 12px; right: 12px; padding-top: 1px; }
+  .ev.lead .lead-k { padding-right: 78px; }
+  .lead-h b { font-weight: 700; }
+  .lead-h .basis { color: var(--brand-ink); font-weight: 550; font-size: 15px; }
+  .lead-k { font-size: 12.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-ink); padding-top: 1px; }
+  .lead-h { font-size: 16px; font-weight: 650; color: var(--ink); line-height: 1.35; letter-spacing: -.01em; margin-top: 2px; }
+  .lead-r { font-size: 15px; color: var(--ink-2); line-height: 1.45; margin-top: 4px; }
+  .lead-who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .wpill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 4px; border-radius: 999px; font-size: 13.5px; font-weight: 650; background: var(--card); color: var(--ink-2); box-shadow: 0 0 0 1px var(--soft-2); }
+  .wpill.win { background: var(--cs); color: var(--ci); box-shadow: none; }
+  .wpill.lose .av { filter: grayscale(1); opacity: .55; }
+  .wpill.basis { padding-left: 11px; color: var(--ink-3); font-weight: 600; }
+
+  /* feed rows for change sets and undo */
+  .ev .fchips { margin-top: 6px; }
+  .ev .fchips .chip { height: 24px; font-size: 12.5px; padding: 0 8px; border-radius: 7px; }
+  .ev .seq { font: 700 13.5px/1 var(--mono); color: var(--ink-2); background: var(--soft); border-radius: 6px; padding: 3px 6px; vertical-align: 1px; }
+  .ev .pq { display: block; margin-top: 3px; color: var(--ink); font-weight: 550; }
+  .ev.undo .seq { background: var(--coral-soft); color: var(--coral-ink); }
+  .ev .keptl { display: block; margin-top: 4px; color: var(--amber-ink); font-size: 14px; }
+
+  /* mid widths: timeline below sessions */
+  @media (max-width: 1180px) and (min-width: 821px) {
+    main { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "s f" "t f"; grid-template-rows: minmax(0, 46%) minmax(0, 1fr); }
+  }
+  @media (max-width: 1360px) and (min-width: 1181px) {
+    header { padding: 0 22px; }
+    main { grid-template-columns: 300px minmax(0, 1fr) 360px; gap: 20px; padding: 0 22px 20px; }
+  }
+  @media (max-width: 1240px) { header .cmode .cm-l { display: none; } }
+
+  /* ---------------- phone ---------------- */
+  @media (max-width: 820px) {
+    body { font-size: 16px; }
+    header { height: auto; padding: 14px 18px 4px; flex-wrap: wrap; gap: 0; }
+    .brand { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; }
+    .brand .project { grid-column: 1 / -1; }
+    .brand .logo { font-size: 15px; font-weight: 700; color: var(--ink-2); letter-spacing: -.02em; }
+    .brand .project { font-size: 30px; font-weight: 720; color: var(--ink); letter-spacing: -.035em; line-height: 1.15; }
+    header .cmode { display: none; }
+    header .conn { align-self: flex-start; margin-top: 2px; }
+    header .lang { align-self: flex-start; margin: 3px 8px 0 0; }
+    .j-lang { top: 16px; right: 18px; }
+    .tabs { display: flex; margin: 12px 18px 6px; padding: 4px; gap: 2px; border-radius: 999px; background: var(--soft-2); }
+    .tabs button { flex: 1; height: 40px; border: 0; border-radius: 999px; background: transparent; font-size: 15px; font-weight: 650; color: var(--ink-2); cursor: pointer; transition: background-color .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease); }
+    .tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,.08), 0 2px 8px rgba(17,24,39,.06); }
+    main { display: block; height: calc(100% - 152px); padding: 0; }
+    #sessionsPane { height: 100%; margin: 0; padding: 12px 18px 40px; }
+    #feedPane { height: 100%; border-radius: 0; box-shadow: none; background: var(--page); }
+    body.view-feed #sessionsPane { display: none; }
+    body:not(.view-feed) #feedPane { display: none; }
+    #tlPane { height: 100%; padding: 12px 18px 0; }
+    body:not(.view-tl) #tlPane { display: none; }
+    body.view-tl #sessionsPane { display: none; }
+    .tl-head p { display: none; }
+    .brand .mark { width: 22px; height: 22px; }
+    .brand .sep { display: none; }
+    .cmode-phone { display: grid; gap: 10px; background: var(--card); border-radius: var(--r-xl); box-shadow: var(--shadow); padding: 16px; margin-bottom: 26px; }
+    .cmode-phone .cm-l { font-size: 15px; color: var(--ink); font-weight: 600; }
+    .cmode-phone .cm-seg button { flex: 1; height: 40px; padding: 0 6px; font-size: 14px; }
+    #people, #people.dense { grid-template-columns: 1fr; gap: 26px; }
+    #pswitch.show {
+      display: flex; gap: 8px; position: sticky; top: -12px; z-index: 5; margin: -12px -18px 14px; padding: 10px 18px;
+      overflow-x: auto; scrollbar-width: none; background: rgba(246, 247, 251, .94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    #pswitch::-webkit-scrollbar { display: none; }
+    .pchip {
+      flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border: 0; border-radius: 999px;
+      background: var(--card); box-shadow: var(--shadow); font-size: 14.5px; font-weight: 650; color: var(--ink-2); cursor: pointer;
+    }
+    .pchip .av { width: 28px; height: 28px; font-size: 12.5px; }
+    .pchip.on { background: var(--cs); color: var(--ci); box-shadow: none; }
+    .pchip.off .av { filter: grayscale(1); opacity: .5; }
+    .pchip .cnt { font-weight: 600; color: var(--ink-3); font-size: 13px; }
+    .pchip.on .cnt { color: inherit; opacity: .75; }
+    .person { scroll-margin-top: 62px; }
+    .kbd { display: none; }
+    #net { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 13.5px; padding: 11px 18px 11px 14px; white-space: nowrap; transform: translate(-50%, 90px); }
+    .irow { padding: 13px 16px 13px 18px; }
+    .idle-head { padding: 15px 16px 15px 18px; }
+    .card { padding: 18px; }
+    .task { font-size: 19px; }
+    .feed-top { padding: 10px 18px 4px; }
+    .feed-top h2 { display: none; }
+    #feed { padding: 0 8px 12px; }
+    .ev { background: transparent; }
+    #composer { background: var(--card); border-top: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 24px rgba(17,24,39,.06); }
+    .tchip { height: 34px; }
+    #msg, #send { height: 50px; }
+    #send { width: 50px; }
+    #toasts { top: 12px; left: 12px; right: 12px; bottom: auto; width: auto; max-width: none; }
+    .invite { border-radius: 24px; flex-wrap: wrap; padding: 16px; gap: 10px 12px; margin-bottom: 14px; }
+    .invite .i-name { flex: 1; height: 40px; }
+    .invite .i-name input { flex: 1; width: auto; font-size: 16px; }
+    .invite .i-link { flex-basis: 100%; }
+    .invite .btn-copy { flex-basis: 100%; height: 48px; font-size: 15px; }
+    .j-logo { top: 18px; left: 20px; font-size: 18px; }
+    .j-wrap { padding: 64px 14px 28px; justify-content: flex-start; }
+    .j-card { padding: 30px 20px 22px; border-radius: 26px; }
+    .j-avs { height: 86px; margin-bottom: 18px; }
+    .j-avs .av { width: 66px; height: 66px; font-size: 26px; }
+    .j-card h1 { font-size: 26px; }
+    .j-sub { font-size: 15px; }
+    .j-step { padding-top: 28px; }
+    .joined .j-card { padding-bottom: 32px; }
+    .j-code { font-size: 13.5px; padding: 18px; border-radius: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    .person.working .person-head .av::after { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#635BFF"/><path d="M9.5 24V16a6.5 6.5 0 0 1 13 0v8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><circle cx="22.5" cy="24" r="4" fill="#FFC533"/></svg></span><span class="logo">nogit</span><span class="sep" aria-hidden="true">/</span><span class="project" id="project">…</span></div>
+  <div class="spacer"></div>
+  <div class="cmode" data-cmode></div>
+  <div class="lang" data-lang role="group"><button type="button" data-l="en">EN</button><button type="button" data-l="lv">LV</button></div>
+  <span class="pill conn connecting" id="conn" data-t="connecting">Connecting…</span>
+</header>
+<div id="net" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="netText"></span></div>
+<div class="tabs" id="tabs"><button class="on" data-view="sessions" data-t="tabSessions"></button><button data-view="tl" data-t="tabSets"></button><button data-view="feed" data-t="tabFeed"></button></div>
+<main>
+  <section id="sessionsPane" data-t-aria="sessions">
+    <div class="invite" id="invite">
+      <span class="i-t" data-t="inviteT"></span>
+      <label class="i-name"><span data-t="inviteName"></span><input id="iName" maxlength="24" autocomplete="off" spellcheck="false" data-t-aria="inviteNameAria"></label>
+      <button class="i-link" id="iLink" type="button" data-t-title="clickCopy"></button>
+      <button class="btn-copy" id="iCopy" type="button" data-t="copyLink"></button>
+    </div>
+    <div class="cmode cmode-phone" data-cmode></div>
+    <section class="decs" id="decs" data-t-aria="decisions">
+      <div class="sec-h"><span class="lead-ic" aria-hidden="true"></span><h2 data-t="decisions"></h2><span class="cnt" id="decsN">0</span></div>
+      <div id="decsList"></div>
+    </section>
+    <nav id="pswitch" data-t-aria="people"></nav>
+    <div id="needs" hidden></div>
+    <div id="people"></div>
+  </section>
+  <section id="tlPane" data-t-aria="changeSets">
+    <div class="tl-head">
+      <div class="tl-tt"><h2 data-t="changeSets"></h2><p data-t="tlSub"></p></div>
+      <span class="gitpill off" id="gitPill"></span>
+    </div>
+    <div id="tl" aria-live="off"></div>
+  </section>
+  <aside id="feedPane" data-t-aria="feed">
+    <div class="feed-top">
+      <h2 data-t="feed"></h2>
+      <button class="toggle" id="onlyConf" type="button" aria-pressed="false"><span data-t="onlyConf"></span><span class="sw"></span></button>
+    </div>
+    <div id="feed" aria-live="off"></div>
+    <form id="composer" autocomplete="off">
+      <div class="note" id="note"></div>
+      <div class="targets" id="targets" role="radiogroup" data-t-aria="sendTo"></div>
+      <div class="inrow">
+        <input id="msg" data-t-ph="msgAll" data-t-aria="msg" enterkeyhint="send">
+        <button type="submit" id="send" disabled data-t-aria="send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+        <span class="kbd" aria-hidden="true">/</span>
+      </div>
+    </form>
+  </aside>
+</main>
+<div id="toasts"></div>
+<div id="join" data-t-aria="joinAria">
+  <div class="j-logo"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#635BFF"/><path d="M9.5 24V16a6.5 6.5 0 0 1 13 0v8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><circle cx="22.5" cy="24" r="4" fill="#FFC533"/></svg></span>nogit</div>
+  <div class="lang j-lang" data-lang role="group"><button type="button" data-l="en">EN</button><button type="button" data-l="lv">LV</button></div>
+  <div class="j-wrap">
+    <div class="j-card">
+      <div class="j-avs" aria-hidden="true">
+        <div class="av j-host" id="jHost"></div>
+        <div class="av j-me" id="jMe"><span id="jMeL"></span><span class="j-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+      </div>
+      <h1 id="jTitle"></h1>
+      <p class="j-sub" id="jSub"></p>
+      <div class="j-fold"><div class="j-step">
+        <div class="j-row"><span class="j-label" id="jLabel"></span><button class="j-os" id="jOs" type="button"></button></div>
+        <button class="j-code" id="jCode" type="button" data-t-title="clickCopy"></button>
+        <button class="btn-copy" id="jCopy" type="button" data-t="copy"></button>
+        <p class="j-quiet" data-t="joinQuiet"></p>
+        <details class="j-what"><summary data-t="joinWhat"></summary>
+          <ol>
+            <li data-t="joinStep1"></li>
+            <li data-t="joinStep2"></li>
+            <li data-t="joinStep3"></li>
+            <li data-t="joinStep4"></li>
+          </ol>
+        </details>
+      </div></div>
+    </div>
+    <div class="j-wait" id="jWait" role="status"><span class="j-dot"></span><span id="jWaitText" data-t="joinWait"></span></div>
+    <button class="j-skip" id="jSkip" type="button" data-t="joinSkip"></button>
+  </div>
+</div>
+<div id="gate"><form id="gateForm">
+  <h1>nogit</h1>
+  <p data-t-html="gateText"></p>
+  <input id="gateToken" data-t-ph="gateCode" autocomplete="off" spellcheck="false">
+  <div class="err" id="gateErr"></div>
+  <button type="submit" data-t="gateGo"></button>
+</form></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ================= helpers =================
+  const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // ================= language =================
+  // English by default. The hub tells us the language it runs in (window.__NOGIT_LANG, set by `nogit lang`);
+  // a visitor can still override with the LV/EN toggle (saved) or ?lang=lv|en, and we fall back to the
+  // browser language only if the hub said nothing.
+  const LANG_KEY = 'nogit.lang';
+  const LANG = (() => {
+    const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (q === 'lv' || q === 'en') return q;
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'lv' || s === 'en') return s; } catch (e) {}
+    const srv = String(window.__NOGIT_LANG || '').toLowerCase();
+    if (srv === 'lv' || srv === 'en') return srv;
+    const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^lv\b/i.test(nav) ? 'lv' : 'en';
+  })();
+  document.documentElement.lang = LANG;
+  const lvOne = (n) => n % 10 === 1 && n % 100 !== 11;
+  // ---- i18n:start ----
+  const L = {
+    lv: {
+      connecting: 'Savienojas…', offline: 'Nav savienojuma', live: 'Live', demo: 'Demo',
+      tabSessions: 'Sesijas', tabSets: 'Kopas', tabFeed: 'Kas notiek',
+      sessions: 'Sesijas', inviteT: 'Uzaicini otru:', inviteName: 'Vārds', inviteNameAria: 'Kā sauc otru', clickCopy: 'Klikšķini, lai nokopētu', copyLink: 'Kopēt saiti',
+      decisions: 'Lēmumi', people: 'Cilvēki', changeSets: 'Izmaiņu kopas', tlSub: 'Katrs prompts ir viena kopa. Atcel jebkuru.', noGit: 'bez git',
+      feed: 'Kas notiek', onlyConf: 'Tikai konflikti', sendTo: 'Kam sūtīt', msgAll: 'Uzraksti ziņu visiem…', msgTo: 'Uzraksti ziņu: {name}…', msg: 'Ziņa', send: 'Sūtīt',
+      joinAria: 'Pievienoties projektam', pasteTerm: 'Iekopē šo terminālī', pastePs: 'Iekopē šo PowerShell logā', copy: 'Kopēt',
+      joinQuiet: 'Tas ieliek kopa pluginu, ielādē projektu un iedod pēdējo rindu, ar ko atvērt Claude. Aizņem ~20 sekundes.',
+      joinWhat: 'Ko tieši tas dara?', joinStep1: 'Ieliek kopa pluginu tavā datorā.', joinStep2: 'Izveido projekta mapi un ielādē tajā visus failus.',
+      joinStep3: 'Pieslēdz tavu Claude Code, lai abu sesijas redz viena otru un faili mainās uzreiz abiem.',
+      joinStep4: 'Iedod vienu rindu, ar ko atvērt Claude projekta mapē (Mac to jau nokopē). Tālāk strādā kā parasti.',
+      joinWait: 'Gaidu, kad pieslēgsies…', joinSkip: 'Jau esmu pieslēdzies, rādīt paneli',
+      gateText: 'Ievadi komandas kodu, ko parādīja <b>kopa hub</b>.', gateCode: 'Kods', gateGo: 'Pieslēgties', gateWrong: 'Nepareizs kods.',
+      langLabel: 'Valoda',
+      now: 'tagad', minAgo: 'pirms {n} min', hAgo: 'pirms {n} h',
+      vEdit: 'labo', vRead: 'lasa', vInbox: 'lasa ziņu no komandas', vBash: 'palaiž komandu', vSearch: 'meklē', vLook: 'skatās', vWebSearch: 'meklē internetā', vWebFetch: 'lasa internetā', vHelper: 'palaiž palīgu', vPlan: 'plāno darbu', vWork: 'strādā',
+      netStale: 'Saite var būt novecojusi. Palūdz jaunu saiti.', netLost: 'Savienojums pazuda, mēģinu vēlreiz…', netNever: 'Neizdodas pieslēgties, mēģinu vēlreiz…',
+      error: 'Kļūda', notOverlap: ' Izrādījās, ka nepārklājas.',
+      mLatest: 'Jaunākais uzvar', mAuto: 'Vadītājs', mAsk: 'Pajautāt', mOff: 'Neko nedarīt',
+      tipAuto: 'AI komandas vadītājs izlemj pats pēc projekta mērķiem (NOGIT.md) un pasaka abiem, kāpēc', tipAsk: 'Sesija apstājas un pajautā cilvēkam, ko darīt',
+      tipLatest: 'Nejautā: jaunākā instrukcija uzvar, otra sesija tiek informēta', tipOff: 'Pārklāšanos nepārbauda',
+      cmodeL: 'Ja abi grib vienu un to pašu:', cmodeAria: 'Ja abi grib vienu un to pašu',
+      wins: 'Uzvar {who}. ', bothWant: 'Abi grib vienu un to pašu', and: ' un ', twoSame: 'Divas sesijas strādā pie viena un tā paša.',
+      cWants: '{a} grib: „{p}”, bet {b} jau dara: {t}.', cSame: '{a} un {b} dara vienu un to pašu.', aSession: 'Sesija', otherSession: 'cita sesija',
+      helperTag: '(palīgs)', sessionTag: '(sesija {n})', project: 'projekts', aiCoord: 'AI koordinators: ',
+      waiting: (v) => lvOne(v.n) ? `${v.n} sesija gaida` : `${v.n} sesijas gaida`, helpersN: (v) => lvOne(v.n) ? `+${v.n} palīgs` : `+${v.n} palīgi`,
+      noSessions: 'Neviena sesija vēl nav palaista', openTerm: 'Atver termināli projekta mapē un ieraksti:',
+      online: 'tiešsaistē', notOnline: 'nav tiešsaistē', nothingGoing: 'Nekas nenotiek · ', noOpen: 'Nav atvērtu sesiju',
+      sessionN: 'Sesija {n}', noTask: 'Vēl nav uzdevuma', noTaskShort: 'nav uzdevuma', nowDoing: 'Šobrīd: ', pcOffline: 'Dators nav tiešsaistē',
+      readyNext: 'Gatavs, gaida nākamo uzdevumu', waitTask: 'Gaida uzdevumu', helperDone: 'gatavs',
+      stAsk: 'Gaida atbildi', stOff: 'Bezsaistē', stWork: 'Strādā', stIdle: 'Gaida', stBroke: 'Kaut kas salūza',
+      needsYou: 'Tev jārīkojas', nyBlocked: '{s} gaida tavu atbildi', nyBroke: '{s} salauza lietotni ({f})', nyApprove: '{who} gaida tavu apstiprinājumu: {what}',
+      latestThis: 'Jaunākais uzvar: šī sesija. {o} par to zina.', latestOther: 'Jaunākais uzvar: {o}.', similar: '{o} dara ko līdzīgu. ', overlaps: 'Pārklājas ar citas sesijas darbu.', waitAnswer: 'Gaida, ko atbildēs {u}.',
+      helper: 'palīgs', helperOne: '+ palīgs: ', helpersBusy: '· {n} strādā', helpersDone: '· gatavi', pchipWork: ', strādā {n}',
+      started: ' sāka: ', changed: ' nomainīja ', aFile: 'failu', filesN: (v) => lvOne(v.n) ? `${v.n} failu` : `${v.n} failus`,
+      mergePre: 'Izmaiņas', mergePost: 'automātiski apvienotas', mergedNoFile: 'Izmaiņas automātiski apvienotas', aiMerged: 'AI apvienoja abu izmaiņas', aiMergedNoFile: 'AI apvienoja abu izmaiņas', mergeLost: 'Vienu izmaiņu neizdevās apvienot', copyKept: '. Kopija saglabāta.',
+      twoWant: 'Divas sesijas grib darīt vienu un to pašu.', decided: ' izlēma, ko darīt.', someone: 'Kāds', toAll: ' → visiem',
+      opened: ' atvēra ', closed: ' aizvēra ', sessionLc: 'sesiju', sessionLcN: 'sesiju {n}', joined: ' pievienojās', left: ' atslēdzās', tookOver: ' pārņēma ',
+      setMode: ' nomainīja: ja abi grib vienu un to pašu → ', finishedSet: ' pabeidza kopu ', undidSet: ' atcēla kopu ', triedUndo: ' mēģināja atcelt kopu ', sharedDecision: ' dalījās ar lēmumu: ',
+      kept: 'Palika {f}: {w}', keptWhy: 'to pēc tam mainīja kāds cits',
+      feedNoConf: 'Pagaidām nekas nepārklājas.', feedEmpty: 'Te parādīsies, kas notiek.', everyone: 'Visiem', userSession: '{u}, sesija {n}',
+      notSent: 'Nav savienojuma. Ziņa netika nosūtīta.', notConn: 'Nav savienojuma.', copied: 'Nokopēts', selCtrl: 'Iezīmēts. Spied Ctrl+C', selCmd: 'Iezīmēts. Spied ⌘C',
+      files: (v) => lvOne(v.n) ? `${v.n} fails` : (v.n === 0 || (v.n % 100 >= 11 && v.n % 100 <= 19) || v.n % 10 === 0 ? `${v.n} failu` : `${v.n} faili`),
+      projectPre: 'Projekts ', isOnline: '{h} ir tiešsaistē', isOffline: '{h} šobrīd nav tiešsaistē',
+      invites: '{h} aicina tevi strādāt kopā', invited: 'Tevi aicina strādāt kopā', onMac: 'Man ir Mac', onWin: 'Man ir Windows',
+      welcome: 'Pieslēgts. Laipni lūgts, {n}!', together: 'Tu un {h} tagad strādājat vienā projektā.', allSet: 'Viss gatavs.', openingPanel: 'Atveru paneli…',
+      partner: 'partneris', connected: '{u} pieslēdzās', nowTogether: 'Tagad strādājat kopā.',
+      fNew: ' (jauns)', fDel: ' (izdzēsts)', fEdits: ' · {n} labojumi',
+      bGoal: 'pēc projekta mērķa', bNewest: 'jaunākā norāde', bCompatible: 'darbi nepārklājas', bHuman: 'izlēma cilvēks',
+      hBoth: 'abi turpina', hAsk: 'jāpajautā cilvēkam', hWin: 'turpina {w}', hOne: 'viena sesija turpina', leadK: 'Komandas vadītājs izlēma', continues: 'turpina', stepsBack: 'atkāpjas',
+      dBoth: ' turpina abi', dAsk: 'Jautā cilvēkam: ', dOr: ' vai ', dWin: ' turpina', dLose: ' atkāpjas',
+      decsEmpty: 'Kad divas sesijas grib vienu un to pašu, te būs, ko izlēma komandas vadītājs.',
+      tlOld: 'Šī hub versija vēl nerāda izmaiņu kopas.', tlFail: 'Neizdevās ielādēt izmaiņu kopas.',
+      undidN: 'Atcēla kopu #{n}', manual: 'Labots ar roku', noPrompt: 'Bez prompta', gitTitle: 'Katra kopa ir viens git commit šajā zarā',
+      tlLoading: 'Ielādē izmaiņu kopas…', tlNA: 'Izmaiņu kopas nav pieejamas', tlNone: 'Vēl nav nevienas izmaiņu kopas',
+      tlNoneSub: 'Kad kāda sesija pabeigs promptu, viss, ko tā izmainīja, parādīsies te kā viena kopa.',
+      startedAt: 'sākta ', inProgress: 'vēl top', undone: 'atcelta', undoneBy: 'atcēla {u}', onBranch: ' zarā {b}',
+      undoing: 'Atceļ…', undo: 'Atcelt', undoN: 'Atcelt kopu #{n}', undoAsk: 'Atcelt kopu #{n}? Izņems tikai šīs kopas izmaiņas, citu darbs paliks.', yesUndo: 'Jā, atcelt', no: 'Nē',
+      undoFail: 'Neizdevās atcelt: ', undoneL: 'Atcelts: ', nothingUndone: 'Neko neatcēla.', nothingToDo: 'Nekas nebija jāmaina: faili jau ir kā pirms kopas.', keptL: 'Palika ',
+      noHub: 'nav savienojuma ar hub',
+      appWorks: 'Lietotne strādā', appBroke: 'Kaut kas salūza', checking: 'Pārbauda…',
+      goBack: 'Atgriezties šeit', goBackN: 'Atgriezties uz brīdi tūlīt pēc kopas #{n}',
+      goBackAsk: 'Atgriezt visu, kā bija tūlīt pēc šīs kopas? Viss, kas darīts pēc tam, tiks atsaukts. Ko citi pa to laiku mainīja, paliks.', yesGoBack: 'Jā, atgriezties',
+      restoreDone: 'Atgriezts: atsauktas {n} vēlākās izmaiņas', restoreNone: 'Pēc šīs nav ko atsaukt.', restoreKept: '{n} palika (kāds tos pa to laiku mainīja)', restoreStopped: 'Apstājās pie #{n}: {why}',
+      whatChanged: 'Kas mainījās', hideChanged: 'Paslēpt', prevLoading: 'Ielādē…', prevFail: 'Neizdevās ielādēt.',
+      prevAdded: (v) => (lvOne(v.n) ? `${v.n} rinda pievienota` : `${v.n} rindas pievienotas`), prevRemoved: (v) => (lvOne(v.n) ? `${v.n} rinda noņemta` : `${v.n} rindas noņemtas`), prevNew: 'jauns fails', prevDeleted: 'izdzēsts', prevBinary: 'attēls vai binārs fails', prevNone: 'nav rindu izmaiņu',
+      dNoSet: 'nav tādas izmaiņu kopas: #{n}', dOpen: 'kopa #{n} vēl top ({w} vēl strādā): pagaidi, līdz gājiens beidzas', dAlready: 'kopa #{n} jau ir atcelta', dSameLines: 'tās pašas rindas pēc tam mainīja kāds cits',
+      dFilesN: '{n} faili', dUndidText: '{u} atcēla kopu #{n}', dAiMerged: 'AI apvienoja',
+    },
+    en: {
+      connecting: 'Connecting…', offline: 'Offline', live: 'Live', demo: 'Demo',
+      tabSessions: 'Sessions', tabSets: 'Changes', tabFeed: 'Activity',
+      sessions: 'Sessions', inviteT: 'Invite someone:', inviteName: 'Name', inviteNameAria: 'Their name', clickCopy: 'Click to copy', copyLink: 'Copy link',
+      decisions: 'Decisions', people: 'People', changeSets: 'Change sets', tlSub: 'Each prompt is one change set. Undo any of them.', noGit: 'no git',
+      feed: 'Activity', onlyConf: 'Conflicts only', sendTo: 'Send to', msgAll: 'Message everyone…', msgTo: 'Message {name}…', msg: 'Message', send: 'Send',
+      joinAria: 'Join the project', pasteTerm: 'Paste this into a terminal', pastePs: 'Paste this into PowerShell', copy: 'Copy',
+      joinQuiet: 'It installs the nogit plugin, downloads the project and gives you one line to open Claude. Takes about 20 seconds.',
+      joinWhat: 'What does it do?', joinStep1: 'Installs the nogit plugin for Claude Code on your computer.', joinStep2: 'Creates a project folder and downloads all the files into it.',
+      joinStep3: "Connects your Claude Code, so your sessions see each other and file changes reach both of you right away.",
+      joinStep4: 'Gives you one line to open Claude in the project folder (on a Mac it is already copied). Then work as usual.',
+      joinWait: 'Waiting for you to connect…', joinSkip: "I'm already connected, show the panel",
+      gateText: 'Enter the team code that <b>kopa hub</b> printed.', gateCode: 'Code', gateGo: 'Connect', gateWrong: 'Wrong code.',
+      langLabel: 'Language',
+      now: 'just now', minAgo: '{n} min ago', hAgo: '{n} h ago',
+      vEdit: 'editing', vRead: 'reading', vInbox: 'reading a team message', vBash: 'running a command', vSearch: 'searching', vLook: 'looking at', vWebSearch: 'searching the web', vWebFetch: 'reading the web', vHelper: 'running a helper', vPlan: 'planning', vWork: 'working',
+      netStale: 'This link may be out of date. Ask for a new one.', netLost: 'Connection lost, retrying…', netNever: "Can't connect, retrying…",
+      error: 'Error', notOverlap: ' Turned out not to overlap.',
+      mLatest: 'Newest wins', mAuto: 'Team lead', mAsk: 'Ask', mOff: 'Off',
+      tipAuto: 'The AI team lead decides by your project goals (NOGIT.md) and tells both sessions why', tipAsk: 'The session stops and asks a person what to do',
+      tipLatest: 'No questions: the newest instruction wins, the other session is told', tipOff: "Don't check for overlaps",
+      cmodeL: 'When sessions overlap:', cmodeAria: 'When sessions overlap',
+      wins: '{who} wins. ', bothWant: 'Both want the same thing', and: ' and ', twoSame: 'Two sessions are working on the same thing.',
+      cWants: '{a} wants: "{p}", but {b} is already doing: {t}.', cSame: '{a} and {b} are doing the same thing.', aSession: 'A session', otherSession: 'another session',
+      helperTag: '(helper)', sessionTag: '(session {n})', project: 'project', aiCoord: 'AI coordinator: ',
+      waiting: (v) => (v.n === 1 ? '1 session waiting' : `${v.n} sessions waiting`), helpersN: (v) => (v.n === 1 ? '+1 helper' : `+${v.n} helpers`),
+      noSessions: 'No sessions yet', openTerm: 'Open a terminal in the project folder and type:',
+      online: 'online', notOnline: 'offline', nothingGoing: 'Nothing going on · ', noOpen: 'No open sessions',
+      sessionN: 'Session {n}', noTask: 'No task yet', noTaskShort: 'no task', nowDoing: 'Now: ', pcOffline: 'Computer is offline',
+      readyNext: 'Done, waiting for the next task', waitTask: 'Waiting for a task', helperDone: 'done',
+      stAsk: 'Needs an answer', stOff: 'Offline', stWork: 'Working', stIdle: 'Idle', stBroke: 'Broke something',
+      needsYou: 'Needs you', nyBlocked: '{s} is waiting for your answer', nyBroke: '{s} broke the app ({f})', nyApprove: '{who} is waiting for you to approve: {what}',
+      latestThis: 'Newest wins: this session. {o} has been told.', latestOther: 'Newest wins: {o}.', similar: '{o} is doing something similar. ', overlaps: 'Overlaps with another session.', waitAnswer: 'Waiting for {u} to answer.',
+      helper: 'helper', helperOne: '+ helper: ', helpersBusy: '· {n} working', helpersDone: '· done', pchipWork: ', {n} working',
+      started: ' started: ', changed: ' changed ', aFile: 'a file', filesN: (v) => (v.n === 1 ? '1 file' : `${v.n} files`),
+      mergePre: 'Changes to', mergePost: 'merged automatically', mergedNoFile: 'Changes merged automatically', aiMerged: 'AI merged both changes in', aiMergedNoFile: 'AI merged both changes', mergeLost: "Couldn't merge one change", copyKept: '. A copy was saved.',
+      twoWant: 'Two sessions want to do the same thing.', decided: ' decided what to do.', someone: 'Someone', toAll: ' → everyone',
+      opened: ' opened ', closed: ' closed ', sessionLc: 'a session', sessionLcN: 'session {n}', joined: ' joined', left: ' left', tookOver: ' took over ',
+      setMode: ' changed overlap handling to ', finishedSet: ' finished change set ', undidSet: ' undid change set ', triedUndo: ' tried to undo change set ', sharedDecision: ' shared a decision: ',
+      kept: 'Kept {f}: {w}', keptWhy: 'someone changed it afterwards',
+      feedNoConf: 'No overlaps so far.', feedEmpty: 'Activity will show up here.', everyone: 'Everyone', userSession: '{u}, session {n}',
+      notSent: 'Not connected. Message not sent.', notConn: 'Not connected.', copied: 'Copied', selCtrl: 'Selected. Press Ctrl+C', selCmd: 'Selected. Press ⌘C',
+      files: (v) => (v.n === 1 ? '1 file' : `${v.n} files`),
+      projectPre: 'Project ', isOnline: '{h} is online', isOffline: '{h} is offline right now',
+      invites: '{h} invited you to work together', invited: "You're invited to work together", onMac: "I'm on a Mac", onWin: "I'm on Windows",
+      welcome: 'Connected. Welcome, {n}!', together: 'You and {h} are now in the same project.', allSet: 'All set.', openingPanel: 'Opening the panel…',
+      partner: 'partner', connected: '{u} connected', nowTogether: "You're working together now.",
+      fNew: ' (new)', fDel: ' (deleted)', fEdits: ' · {n} edits',
+      bGoal: 'by project goal', bNewest: 'newest instruction', bCompatible: "work doesn't overlap", bHuman: 'a person decided',
+      hBoth: 'both continue', hAsk: 'ask a person', hWin: '{w} continues', hOne: 'one session continues', leadK: 'Team lead decided', continues: 'continues', stepsBack: 'steps back',
+      dBoth: ' both continue', dAsk: 'Asking a person: ', dOr: ' or ', dWin: ' continues', dLose: ' steps back',
+      decsEmpty: "When two sessions want the same thing, the team lead's decision shows up here.",
+      tlOld: "This hub version doesn't show change sets yet.", tlFail: "Couldn't load change sets.",
+      undidN: 'Undid change set #{n}', manual: 'Edited by hand', noPrompt: 'No prompt', gitTitle: 'Each change set is one git commit on this branch',
+      tlLoading: 'Loading change sets…', tlNA: 'Change sets are not available', tlNone: 'No change sets yet',
+      tlNoneSub: 'When a session finishes a prompt, everything it changed shows up here as one change set.',
+      startedAt: 'started ', inProgress: 'in progress', undone: 'undone', undoneBy: 'undone by {u}', onBranch: ' on {b}',
+      undoing: 'Undoing…', undo: 'Undo', undoN: 'Undo change set #{n}', undoAsk: "Undo change set #{n}? Only its changes come out, everyone else's work stays.", yesUndo: 'Yes, undo', no: 'No',
+      undoFail: "Couldn't undo: ", undoneL: 'Undone: ', nothingUndone: 'Nothing was undone.', nothingToDo: 'Nothing to change: the files are already as they were before.', keptL: 'Kept ',
+      noHub: 'no connection to the hub',
+      appWorks: 'App works', appBroke: 'Broke something', checking: 'Checking…',
+      goBack: 'Go back to here', goBackN: 'Go back to right after change set #{n}',
+      goBackAsk: 'Go back to how things were right after this? Everything done after it is undone. Work others changed since is kept.', yesGoBack: 'Yes, go back',
+      restoreDone: 'Went back: {n} later changes undone', restoreNone: 'Nothing to undo after this one.', restoreKept: '{n} kept (someone changed them since)', restoreStopped: 'Stopped at #{n}: {why}',
+      whatChanged: 'What changed', hideChanged: 'Hide', prevLoading: 'Loading…', prevFail: "Couldn't load it.",
+      prevAdded: (v) => (v.n === 1 ? '1 line added' : `${v.n} lines added`), prevRemoved: (v) => (v.n === 1 ? '1 line removed' : `${v.n} lines removed`), prevNew: 'new file', prevDeleted: 'deleted', prevBinary: 'image or binary file', prevNone: 'no line changes',
+      dNoSet: 'no such change set: #{n}', dOpen: 'change set #{n} is still in progress ({w} is still working): wait until the turn ends', dAlready: 'change set #{n} is already undone', dSameLines: 'someone changed the same lines afterwards',
+      dFilesN: '{n} files', dUndidText: '{u} undid change set #{n}', dAiMerged: 'AI merged',
+    },
+  };
+  // ---- i18n:end ----
+  function t(key, vars) {
+    let v = L[LANG][key];
+    if (v == null) v = L.en[key];
+    if (v == null) return key;
+    if (typeof v === 'function') return v(vars || {});
+    return vars ? String(v).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m)) : v;
+  }
+  const tr = t; // for places where a local variable is called t
+  // static markup: data-t (text), data-t-html, data-t-ph (placeholder), data-t-title, data-t-aria
+  function applyStatic(root) {
+    for (const n of root.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
+    for (const n of root.querySelectorAll('[data-t-html]')) n.innerHTML = t(n.dataset.tHtml);
+    for (const n of root.querySelectorAll('[data-t-ph]')) n.placeholder = t(n.dataset.tPh);
+    for (const n of root.querySelectorAll('[data-t-title]')) n.title = t(n.dataset.tTitle);
+    for (const n of root.querySelectorAll('[data-t-aria]')) n.setAttribute('aria-label', t(n.dataset.tAria));
+  }
+  applyStatic(document);
+  // LV / EN toggle: remember the choice and reload, so every list and cache is rebuilt in the new language
+  function setLang(l) {
+    if (l === LANG) return;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', l); location.replace(u.pathname + u.search + u.hash); } catch (e) { location.reload(); }
+  }
+  for (const box of document.querySelectorAll('[data-lang]')) {
+    box.setAttribute('aria-label', t('langLabel'));
+    for (const b of box.querySelectorAll('button')) {
+      const on = b.dataset.l === LANG;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', () => setLang(b.dataset.l));
+    }
+  }
+
+  function setText(node, text) { text = text == null ? '' : String(text); if (node.textContent !== text) node.textContent = text; }
+  function setCls(node, cls, on) { if (node.classList.contains(cls) !== !!on) node.classList.toggle(cls, !!on); }
+  function short(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function ago(ts) {
+    if (!ts) return '';
+    const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (s < 45) return t('now');
+    const m = Math.max(1, Math.round(s / 60));
+    if (m < 60) return t('minAgo', { n: m });
+    const h = Math.floor(m / 60);
+    return t('hAgo', { n: h });
+  }
+  const baseName = (p) => { p = String(p || '').replace(/[\\/]+$/, ''); const i = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\')); return i >= 0 ? p.slice(i + 1) : p; };
+  const labelNum = (l) => { const m = /#(\d+)/.exec(l || ''); return m ? Number(m[1]) : 0; };
+  const cap = (u) => (u ? u.charAt(0).toUpperCase() + u.slice(1) : '');
+  const userSort = (a, b) => a.localeCompare(b);
+  // one pleasant colour per person: [main, soft background, ink, "r,g,b"]
+  const PALETTE = {
+    violet: ['#635BFF', '#EEEDFF', '#4C44E0', '99,91,255'],
+    teal: ['#10A595', '#E2F6F2', '#0B7A6E', '16,165,149'],
+    pink: ['#E5487D', '#FDECF2', '#B42D5D', '229,72,125'],
+    orange: ['#F2711C', '#FEEFE4', '#B9520F', '242,113,28'],
+    blue: ['#2F80ED', '#E7F0FD', '#1F63C4', '47,128,237'],
+    plum: ['#A746C8', '#F6EAFB', '#7E2E9B', '167,70,200'],
+  };
+  // Colours are handed out in a fixed order to people sorted by name, so two people always get the two most
+  // different colours and every viewer sees the same ones. A colour, once given, stays for the page's lifetime.
+  const COLORS = Object.keys(PALETTE);
+  const NEUTRAL = ['#8A93A6', '#F1F3F8', '#4A5468', '138,147,166'];
+  const colorByUser = new Map();
+  function knownUsers() {
+    const out = new Set();
+    for (const o of S.online) if (o && o.role !== 'dashboard' && o.user) out.add(String(o.user).toLowerCase());
+    for (const x of S.sessions.values()) if (x.user) out.add(String(x.user).toLowerCase());
+    if (inviteKey) out.add(inviteKey);
+    if (J.api && J.api.host) out.add(String(J.api.host).toLowerCase());
+    return out;
+  }
+  function colorOf(user) {
+    const u = String(user || '').toLowerCase();
+    if (!u) return NEUTRAL;
+    if (!colorByUser.has(u)) {
+      const fresh = [...knownUsers().add(u)].filter((x) => !colorByUser.has(x)).sort();
+      // before the hub has said who is here, nothing is fixed yet (the join screen repaints once it knows the host)
+      if (!S.gotState && !J.api) return PALETTE[COLORS[(colorByUser.size + fresh.indexOf(u)) % COLORS.length]];
+      for (const x of fresh) {
+        const taken = new Set(colorByUser.values());
+        const free = COLORS.find((c) => !taken.has(c));
+        colorByUser.set(x, free || COLORS[colorByUser.size % COLORS.length]);
+      }
+    }
+    return PALETTE[colorByUser.get(u)];
+  }
+  function paint(node, user) {
+    const [c, cs, ci, rgb] = colorOf(user);
+    node.style.setProperty('--c', c); node.style.setProperty('--cs', cs);
+    node.style.setProperty('--ci', ci); node.style.setProperty('--crgb', rgb);
+  }
+  function avatar(user, cls) {
+    const a = el('div', 'av' + (cls ? ' ' + cls : ''), (cap(user) || '?').charAt(0));
+    paint(a, user);
+    return a;
+  }
+  const TOOL_VERB = {
+    Edit: 'vEdit', Write: 'vEdit', MultiEdit: 'vEdit', NotebookEdit: 'vEdit', Read: 'vRead', kopa: 'vInbox',
+    Bash: 'vBash', Grep: 'vSearch', Glob: 'vSearch', LS: 'vLook', WebSearch: 'vWebSearch', WebFetch: 'vWebFetch',
+    Task: 'vHelper', Agent: 'vHelper', TodoWrite: 'vPlan',
+  };
+  const NO_OBJ = new Set(['vWork', 'vBash', 'vWebSearch', 'vWebFetch', 'vHelper', 'vPlan']); // these name no file
+  function doing(tool, file) {
+    const k = TOOL_VERB[tool] || 'vWork';
+    const verb = t(k);
+    if (!tool || NO_OBJ.has(k)) return { verb, obj: '' };
+    return { verb, obj: file ? baseName(file) : '' };
+  }
+
+  // ================= state =================
+  const params = new URLSearchParams(location.search);
+  let token = params.get('token') || '';
+  try { if (token) localStorage.setItem('kopa.token', token); else token = localStorage.getItem('kopa.token') || ''; } catch (e) {}
+  let me = params.get('name') || '';
+  try { if (me) localStorage.setItem('kopa.name', me); else me = localStorage.getItem('kopa.name') || ''; } catch (e) {}
+  // invite link: <base>/?token=T&invite=<name>
+  const invite = (params.get('invite') || '').trim().replace(/\s+/g, '-').slice(0, 40);
+  const inviteKey = invite.toLowerCase();
+  if (invite && !params.get('name')) { me = inviteKey; try { localStorage.setItem('kopa.name', me); } catch (e) {} }
+  if (!me) me = LANG === 'lv' ? 'panelis' : 'panel';
+  const DEMO = params.get('demo') === '1'; // fake data, no hub: for showing and screenshots
+  if (DEMO) { token = ''; if (!params.get('name')) me = 'anna'; }
+  const J = { active: !!invite, done: false, success: false, seenWaiting: false, api: null, loading: false, os: 'mac' };
+  if (J.active) document.body.classList.add('joining');
+
+  const S = {
+    project: '', ai: null,
+    sessions: new Map(), claims: [], online: [],
+    events: [], eventIds: new Set(),
+    onlyConflicts: false,
+    target: 'all',
+    conflicts: new Map(),   // sessionKey -> {text, ts, mode, won, other}
+    conn: 'connecting',
+    settings: { conflictMode: null },
+    gotState: false, knownOnline: null, sawTwo: false, everOpen: false,
+    asks: new Map(),        // conflict id -> {key, withKey, ts}: an "ask" conflict still waiting for the person's answer
+    conflictIds: new Set(),
+    lastSeen: new Map(),    // user -> ts when their computer went offline
+    idleOpen: new Map(),    // user -> bool (the person's "N gaida" list, once toggled by hand)
+    helpersOpen: new Set(), // session keys with the helper list expanded
+    leads: [],              // newest first, at most 5: the team lead's latest decisions
+  };
+  const STALE_MS = 20 * 1000, ASK_MAX_MS = 30 * 60 * 1000;
+  const MAX_EVENTS = 1500, MAX_ROWS = 200, CONFLICT_SHOW_MS = 90 * 1000, SYNC_COLLAPSE_MS = 10 * 1000;
+  const lastDetail = new Map(); // sessionKey -> {tool, file}
+
+  // ================= websocket =================
+  let ws = null, backoff = 300, retryTimer = null;
+  function wsURL() {
+    const base = location.pathname.replace(/[^/]*$/, '');
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${location.host}${base}ws?token=${encodeURIComponent(token)}&role=dashboard&user=${encodeURIComponent(me)}`;
+  }
+  function connect() {
+    clearTimeout(retryTimer);
+    if (!token) { showGate(''); return; }
+    setConn('connecting');
+    let sock;
+    try { sock = new WebSocket(wsURL()); } catch (e) { scheduleReconnect(); return; }
+    ws = sock;
+    sock.onopen = () => { backoff = 300; S.everOpen = true; setConn('open'); };
+    sock.onmessage = (m) => {
+      let d; try { d = JSON.parse(m.data); } catch (e) { return; }
+      try { handle(d); } catch (e) { console.warn('kopa: handle', e); }
+    };
+    sock.onclose = (e) => {
+      if (ws !== sock) return;
+      ws = null;
+      if (e.code === 4001) {
+        setConn('closed');
+        try { localStorage.removeItem('kopa.token'); } catch (x) {}
+        token = '';
+        showGate(t('gateWrong'));
+        return;
+      }
+      setConn('connecting');
+      scheduleReconnect();
+    };
+    sock.onerror = () => {};
+  }
+  function scheduleReconnect() { clearTimeout(retryTimer); retryTimer = setTimeout(connect, backoff); backoff = Math.min(3000, Math.round(backoff * 1.8)); }
+  function send(obj) { if (DEMO) return demoSend(obj); if (!ws || ws.readyState !== 1) return false; ws.send(JSON.stringify(obj)); return true; }
+  setInterval(() => { send({ t: 'ping' }); }, 15000);
+  let lostSince = Date.now();
+  function setConn(c) {
+    S.conn = c;
+    if (c === 'open') lostSince = 0; else if (!lostSince) lostSince = Date.now();
+    const n = $('conn');
+    n.className = 'pill conn ' + c;
+    setText(n, c === 'open' ? t(DEMO ? 'demo' : 'live') : c === 'connecting' ? t('connecting') : t('offline'));
+    updateSendState();
+    renderCmode();
+    renderNet();
+  }
+  // soft bar: connection lost -> still trying; 20 s+ -> the link itself is probably dead (the host restarted)
+  function renderNet() {
+    const gate = $('gate').classList.contains('show');
+    const gone = S.conn !== 'open' && !gate && lostSince ? Date.now() - lostSince : 0;
+    const lost = gone > 1500, stale = gone > STALE_MS;
+    setCls(document.body, 'net-lost', lost);
+    setCls(document.body, 'net-stale', stale);
+    if (lost) setText($('netText'), stale ? t('netStale') : S.everOpen ? t('netLost') : t('netNever'));
+  }
+  setInterval(renderNet, 1000);
+
+  // ================= messages =================
+  function handle(d) {
+    switch (d.t) {
+      case 'welcome':
+        S.project = d.project || '';
+        S.ai = d.ai || null;
+        S.events = []; S.eventIds.clear(); S.conflicts.clear(); S.asks.clear(); S.conflictIds.clear(); S.leads = [];
+        applyState(d.state || {});
+        S.gotState = true;
+        S.knownOnline = agentUsers();
+        if (S.knownOnline.size >= 2) S.sawTwo = true;
+        for (const ev of d.events || []) ingestEvent(ev, false);
+        renderHeader();
+        rebuildFeed();
+        if (!J.api) loadInvite();
+        checkJoin();
+        markDirty('decs');
+        loadTimeline();
+        break;
+      case 'state':
+        applyState(d.state && typeof d.state === 'object' ? d.state : d);
+        notifyOnline();
+        checkJoin();
+        break;
+      case 'event':
+        ingestEvent(d.event && typeof d.event === 'object' ? d.event : d, true);
+        break;
+      case 'conflict':
+        onConflict(d.conflict && typeof d.conflict === 'object' ? d.conflict : d);
+        break;
+      case 'inbox': {
+        const id = d.id ? 'inbox:' + d.id : null;
+        if (id && S.eventIds.has(id)) break;
+        ingestEvent({ id, ts: d.ts || Date.now(), kind: 'message', user: d.from || '', text: d.text || '', level: 'info', sessionKey: d.to && d.to.sessionKey }, true);
+        break;
+      }
+      case 'conflict.cancel': cancelConflict(d.conflictId || d.id); break;
+      case 'error': showNote(d.message || t('error')); break;
+      default: break; // pong, message.ok, ...
+    }
+  }
+  function applyState(st) {
+    if (Array.isArray(st.sessions)) { const next = new Map(); for (const s of st.sessions) if (s && s.key) next.set(s.key, s); S.sessions = next; }
+    if (Array.isArray(st.claims)) S.claims = st.claims;
+    if (Array.isArray(st.online)) {
+      const before = agentUsers();
+      S.online = st.online;
+      const after = agentUsers();
+      for (const u of before) if (!after.has(u)) S.lastSeen.set(u, Date.now());
+      for (const u of after) S.lastSeen.delete(u);
+    }
+    if (st.settings && typeof st.settings === 'object') {
+      S.settings = Object.assign({}, S.settings, st.settings);
+      if (S.settings.conflictMode && S.settings.conflictMode !== 'ask') S.asks.clear(); // only "ask" conflicts wait for an answer
+    }
+    for (const [id, a] of S.asks) if (!S.sessions.has(a.key)) S.asks.delete(id);
+    markDirty('sessions'); markDirty('header'); markDirty('targets');
+  }
+  function askFor(key) { for (const a of S.asks.values()) if (a.key === key) return a; return null; }
+  function cancelConflict(cid) {
+    if (cid == null) return;
+    cid = String(cid);
+    S.asks.delete(cid);
+    for (const [k, c] of S.conflicts) if (c.cid === cid) S.conflicts.delete(k);
+    for (const ev of S.events) if (ev.kind === 'conflict' && conflictIdOf(ev) === cid) ev.cancelled = true;
+    const row = document.querySelector(`#feed .ev[data-cid="${CSS.escape(cid)}"]`);
+    if (row) { row.classList.remove('conflict'); row.classList.add('cancelled'); const q = row.querySelector('.s'); if (q && !q.querySelector('.q')) q.append(el('span', 'q', t('notOverlap'))); }
+    killToast('cid:' + cid);
+    markDirty('sessions'); markDirty('header');
+  }
+  function conflictIdOf(ev) {
+    if (ev.conflictId != null) return String(ev.conflictId);
+    if (typeof ev.id === 'string' && ev.id.startsWith('conflict:')) return ev.id.slice(9);
+    return null;
+  }
+  function ingestEvent(ev, live) {
+    if (!ev || typeof ev !== 'object') return;
+    if (ev.id != null) { const id = String(ev.id); if (S.eventIds.has(id)) return; S.eventIds.add(id); }
+    if (!ev.ts) ev.ts = Date.now();
+    if (ev.kind === 'conflict_cancel') { cancelConflict(ev.conflictId); return; }
+    if (ev.kind === 'conflict') { // the same conflict can arrive as a frame and as an event
+      const cid = conflictIdOf(ev);
+      if (cid) { if (S.conflictIds.has(cid)) return; S.conflictIds.add(cid); }
+    }
+    if (ev.kind === 'tool' && ev.sessionKey) lastDetail.set(ev.sessionKey, { tool: ev.tool, file: ev.path || '' });
+    if (ev.kind === 'lead') { S.leads.unshift(ev); if (S.leads.length > 5) S.leads.length = 5; markDirty('decs'); }
+    if (live && (ev.kind === 'changeset' || ev.kind === 'undo')) refreshTimelineSoon();
+    S.events.push(ev);
+    if (S.events.length > MAX_EVENTS) {
+      const drop = S.events.splice(0, S.events.length - MAX_EVENTS);
+      for (const x of drop) if (x.id != null) S.eventIds.delete(String(x.id));
+    }
+    const s = live && ev.sessionKey && S.sessions.get(ev.sessionKey);
+    if (s) {
+      if (ev.kind === 'tool') { if (ev.tool) s.currentTool = ev.tool; s.currentFile = ev.path || null; s.status = 'working'; s.lastActivityAt = ev.ts; markDirty('sessions'); }
+      else if (ev.kind === 'assistant_text') { s.lastText = ev.text; s.lastActivityAt = ev.ts; markDirty('sessions'); }
+      else if (ev.kind === 'prompt') { if (!isSystemPrompt(ev.text)) s.lastPrompt = ev.text; s.status = 'working'; s.lastActivityAt = ev.ts; markDirty('sessions'); }
+      else if (ev.kind === 'stop') { s.status = 'idle'; s.lastActivityAt = ev.ts; markDirty('sessions'); }
+    }
+    if (ev.kind === 'offline' && ev.user) { const u = String(ev.user).toLowerCase(); if (!agentUsers().has(u)) S.lastSeen.set(u, Math.max(ev.ts, S.lastSeen.get(u) || 0)); markDirty('sessions'); }
+    if (ev.kind === 'conflict_ack') {
+      const cid = conflictIdOf(ev);
+      if (cid) S.asks.delete(cid);
+      for (const [id, a] of S.asks) if (a.key === ev.sessionKey) S.asks.delete(id);
+      for (const k of [ev.sessionKey, ev.withSessionKey]) if (k) S.conflicts.delete(k);
+      if (cid) killToast('cid:' + cid);
+      markDirty('sessions'); markDirty('header');
+    }
+    if (ev.kind === 'session_end' && ev.sessionKey) { for (const [id, a] of S.asks) if (a.key === ev.sessionKey) S.asks.delete(id); markDirty('header'); }
+    if (ev.kind === 'conflict') {
+      const latest = ev.mode === 'latest';
+      const cid = conflictIdOf(ev);
+      const winKey = ev.winnerKey || ev.winnerSessionKey || ev.sessionKey;
+      for (const k of [ev.sessionKey, ev.withSessionKey].filter(Boolean)) {
+        S.conflicts.set(k, { text: ev.text, ts: ev.ts, mode: latest ? 'latest' : 'ask', won: k === winKey, cid,
+          other: k === ev.sessionKey ? (ev.withLabel || '') : (ev.label || '') });
+      }
+      // an "ask" conflict keeps waiting until the person answers (conflict_ack) or the AI clears it (conflict.cancel)
+      if (!latest && ev.sessionKey && Date.now() - ev.ts < ASK_MAX_MS && S.settings.conflictMode !== 'latest' && S.settings.conflictMode !== 'off') {
+        S.asks.set(cid || 'k:' + ev.sessionKey, { key: ev.sessionKey, withKey: ev.withSessionKey, ts: ev.ts });
+      }
+      markDirty('sessions'); markDirty('header');
+      if (live) {
+        const tid = cid ? 'cid:' + cid : 'ev:' + (ev.id || ev.ts);
+        if (latest) {
+          const w = winnerLabel(ev);
+          toast(t('mLatest'), (w ? t('wins', { who: who(w) }) : '') + humanize(reasonOf(ev.text) || ev.text || ''), tid);
+        } else {
+          const r = reasonOf(ev.text);
+          toast(t('bothWant'), r != null && ev.label && ev.withLabel ? `${who(ev.label)}${t('and')}${who(ev.withLabel)}. ${humanize(r)}` : humanize(ev.text || t('twoSame')), tid, null, true);
+        }
+      }
+    }
+    if (live) queueEvent(ev);
+  }
+  function winnerLabel(ev) {
+    if (ev.winnerLabel || ev.winner) return ev.winnerLabel || ev.winner;
+    const wk = ev.winnerKey || ev.winnerSessionKey;
+    if (wk && wk === ev.withSessionKey) return ev.withLabel || '';
+    return ev.label || '';
+  }
+  function onConflict(c) {
+    if (!c) return;
+    const text = c.reason
+      ? t('cWants', { a: c.label || t('aSession'), p: short(c.prompt, 90), b: c.withLabel || t('otherSession'), t: c.withTask || '—' })
+      : t('cSame', { a: c.label || t('aSession'), b: c.withLabel || t('otherSession') });
+    ingestEvent({ id: c.id ? 'conflict:' + c.id : null, ts: c.ts || Date.now(), kind: 'conflict', level: c.mode === 'latest' ? 'info' : 'warn',
+      mode: c.mode, winnerKey: c.winnerKey, winnerLabel: c.winnerLabel, user: '', sessionKey: c.sessionKey, label: c.label,
+      withSessionKey: c.withSessionKey, withLabel: c.withLabel, text }, true);
+  }
+
+  // ---- human language ----
+  function topSessionsOf(user) { let n = 0; for (const s of S.sessions.values()) if (s.user === user && !s.parentKey) n++; return n; }
+  // "anna#1" -> "Anna" (or "Anna (sesija 1)" when that person has several sessions)
+  function who(label) {
+    const m = /^([^#\/\s]+)#(\d+)(?:\/(\S+))?$/.exec(String(label || ''));
+    if (!m) return cap(label);
+    const name = cap(m[1]);
+    if (m[3]) return `${name} ${t('helperTag')}`;
+    return topSessionsOf(m[1]) > 1 ? `${name} ${t('sessionTag', { n: m[2] })}` : name;
+  }
+  function reasonOf(text) {
+    const m = /^\S+ (?:↔ \S+|uzvar|wins): ([\s\S]*)$/.exec(String(text || ''));
+    return m ? m[1] : null;
+  }
+  function humanize(text) {
+    return String(text || '').replace(/\b([a-zāčēģīķļņšūž][\wāčēģīķļņšūž.-]*)#(\d+)(?:\/[\w-]+)?/gi, (m) => who(m));
+  }
+
+  // ================= render scheduling =================
+  const dirty = new Set(); let frame = 0;
+  function markDirty(w) { dirty.add(w); if (!frame) frame = requestAnimationFrame(flush); }
+  function flush() {
+    frame = 0;
+    if (dirty.has('header')) renderHeader();
+    if (dirty.has('sessions')) renderPeople();
+    if (dirty.has('targets')) renderTargets();
+    if (dirty.has('rows')) flushRows();
+    if (dirty.has('decs')) renderDecs();
+    dirty.clear();
+  }
+
+  // ================= header =================
+  let favState = -1;
+  function setFavicon(n) {
+    n = n ? 1 : 0;
+    if (n === favState) return;
+    favState = n;
+    const badge = n ? '<circle cx="24.5" cy="7.5" r="6.5" fill="#E8890C" stroke="#fff" stroke-width="2"/>' : '';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#635BFF"/>'
+      + '<path d="M9.5 24V16a6.5 6.5 0 0 1 13 0v8" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>'
+      + (n ? '' : '<circle cx="22.5" cy="24" r="4" fill="#FFC533"/>') + badge + '</svg>';
+    $('fav').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  function peopleList() {
+    const online = new Set(S.online.filter((o) => o && o.role !== 'dashboard').map((o) => o.user));
+    const all = new Set(online);
+    for (const s of S.sessions.values()) if (s.user) all.add(s.user);
+    return { users: [...all].sort(userSort), online };
+  }
+  function renderHeader() {
+    setText($('project'), S.project || t('project'));
+    const waiting = S.asks.size;
+    document.title = (waiting ? `(${waiting}) ` : '') + 'nogit' + (S.project ? ' · ' + S.project : '');
+    setFavicon(waiting);
+    const desc = S.ai && typeof S.ai.describe === 'string' ? S.ai.describe : '';
+    $('conn').title = desc ? t('aiCoord') + desc : '';
+    renderCmode();
+    renderInvite();
+  }
+
+  // ================= people + sessions =================
+  const personNodes = new Map(); // user -> refs
+  const cardNodes = new Map();   // key -> refs (full card)
+  const rowNodes = new Map();    // key -> refs (compact idle row)
+  let emptyNode = null;
+  const CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const isPhone = () => window.matchMedia('(max-width: 820px)').matches;
+  function syncChildren(parent, nodes) {
+    nodes.forEach((n, i) => { if (parent.children[i] !== n) parent.insertBefore(n, parent.children[i] || null); });
+    while (parent.children.length > nodes.length) parent.lastChild.remove();
+  }
+  function waitingText(n) { return t('waiting', { n }); }
+  function helpersText(n) { return t('helpersN', { n }); }
+
+  // the newest closed change set of a session, and its safety-net result
+  function sessionCheck(key) {
+    let best = null;
+    for (const c of TL.list) if (c.sessionKey === key && c.status === 'closed' && c.kind !== 'undo' && !c.undone) { if (!best || c.seq > best.seq) best = c; }
+    return best && best.check ? best.check : null;
+  }
+  function sessionBroke(key) { const c = sessionCheck(key); return !!(c && c.ok === false); }
+
+  // "Needs you" lane: your blocked sessions, your agents that broke the app, approvals waiting for you (F4)
+  function renderNeedsYou() {
+    const box = $('needs');
+    const mine = (u) => me && String(u || '').toLowerCase() === String(me).toLowerCase();
+    const items = [];
+    for (const s of S.sessions.values()) {
+      if (s.parentKey) continue;
+      if (mine(s.user) && askFor(s.key)) items.push({ cls: 'blk', text: t('nyBlocked', { s: (s.label || cap(s.user)) }) });
+    }
+    for (const c of TL.list) {
+      if (c.status === 'closed' && c.kind !== 'undo' && !c.undone && c.check && c.check.ok === false && mine(c.user)) {
+        const only = sessionCheck(sessKeyOfSet(c)); // still the current state?
+        if (!only || only.ok === false) items.push({ cls: 'brk', text: t('nyBroke', { s: (c.label || cap(c.user)), f: '#' + c.seq }) });
+      }
+    }
+    for (const a of (S.approvals ? S.approvals.values() : [])) if (mine(a.owner)) items.push({ cls: 'apr', text: t('nyApprove', { who: who(a.byLabel || a.by), what: a.what }) });
+    const sig = JSON.stringify(items);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.textContent = '';
+    if (!items.length) { box.hidden = true; box.className = ''; return; }
+    box.hidden = false;
+    box.className = 'needs';
+    const h = el('h3'); h.append(t('needsYou'), el('span', 'n', String(items.length))); box.append(h);
+    for (const it of items.slice(0, 6)) { const d = el('div', 'ny ' + it.cls); d.append(el('span', 'd'), it.text); box.append(d); }
+  }
+  function sessKeyOfSet(c) { return c.sessionKey || null; }
+
+  function renderPeople() {
+    const box = $('people');
+    if (!S.gotState) return; // nothing is known yet: the connection pill and bar say why
+    renderNeedsYou();
+    const tops = [], subs = new Map();
+    for (const s of S.sessions.values()) {
+      if (s.parentKey && S.sessions.has(s.parentKey)) { if (!subs.has(s.parentKey)) subs.set(s.parentKey, []); subs.get(s.parentKey).push(s); }
+      else tops.push(s);
+    }
+    const byUser = new Map();
+    for (const s of tops) { const u = s.user || '—'; if (!byUser.has(u)) byUser.set(u, []); byUser.get(u).push(s); }
+    for (const l of byUser.values()) l.sort((a, b) => labelNum(a.label) - labelNum(b.label));
+    const { users, online } = peopleList();
+    for (const u of byUser.keys()) if (!users.includes(u)) users.push(u);
+    users.sort(userSort);
+
+    if (!tops.length) {
+      if (!emptyNode) {
+        emptyNode = el('div', 'empty');
+        emptyNode.append(el('h2', null, t('noSessions')));
+        emptyNode.append(el('p', null, t('openTerm')));
+        emptyNode.append(el('code', null, 'claude'));
+      }
+      if (emptyNode.parentNode !== box) { box.textContent = ''; box.append(emptyNode); personNodes.clear(); cardNodes.clear(); rowNodes.clear(); }
+      box.className = '';
+      renderSwitch([], new Map());
+      return;
+    }
+    if (emptyNode && emptyNode.parentNode) emptyNode.remove();
+
+    const dense = tops.length > 2; // three columns: the sessions column is narrow, so cards get tight sooner
+    setCls(box, 'dense', dense);
+    const liveCards = new Set(), liveRows = new Set(), workCount = new Map();
+    for (const [u, p] of personNodes) if (!users.includes(u)) { p.root.remove(); personNodes.delete(u); }
+    users.forEach((u, i) => {
+      const p = personFor(u);
+      if (box.children[i] !== p.root) box.insertBefore(p.root, box.children[i] || null);
+      const isOn = online.has(u);
+      const seen = S.lastSeen.get(String(u).toLowerCase());
+      p.seen = isOn ? 0 : (seen || 0);
+      setText(p.st, isOn ? t('online') : t('notOnline') + (p.seen ? ' · ' + ago(p.seen) : ''));
+      setCls(p.st, 'on', isOn);
+      setCls(p.root, 'off', !isOn);
+      const list = byUser.get(u) || [];
+      // working sessions (and ones in a conflict) keep a full card; idle ones fold into a compact list once it gets crowded
+      const compact = dense || list.length > 2;
+      const full = [], idle = [];
+      let working = 0;
+      for (const s of list) {
+        const sl = subs.get(s.key) || [];
+        const w = isOn && (s.status === 'working' || sl.some((x) => x.status === 'working'));
+        if (w) working++;
+        if (!compact || w || hotConflict(s.key)) full.push([s, sl, w]); else idle.push(s);
+      }
+      workCount.set(u, working);
+      setCls(p.root, 'working', working > 0);
+      syncChildren(p.cards, full.map(([s, sl, w]) => { const r = cardFor(s); updateCard(r, s, sl, w, isOn); liveCards.add(s.key); return r.root; }));
+      // idle list
+      if (idle.length) {
+        const open = S.idleOpen.has(u) ? S.idleOpen.get(u) : idle.length <= 2;
+        setCls(p.idle, 'open', open);
+        p.idleHead.setAttribute('aria-expanded', String(open));
+        setText(p.idleT, full.length ? waitingText(idle.length) : t('nothingGoing') + waitingText(idle.length));
+        syncChildren(p.idleRows, idle.map((s) => { const r = rowFor2(s); updateRow(r, s); liveRows.add(s.key); return r.root; }));
+        for (const b of p.idleRows.children) b.tabIndex = open ? 0 : -1;
+        if (p.idle.parentNode !== p.root) p.root.append(p.idle);
+      } else if (p.idle.parentNode) p.idle.remove();
+      if (!list.length) { if (p.none.parentNode !== p.root) p.root.append(p.none); } else if (p.none.parentNode) p.none.remove();
+    });
+    for (const [k, r] of cardNodes) if (!liveCards.has(k)) { r.root.remove(); cardNodes.delete(k); }
+    for (const [k, r] of rowNodes) if (!liveRows.has(k)) { r.root.remove(); rowNodes.delete(k); }
+    renderSwitch(users.length >= 3 || dense ? users : [], workCount, online);
+  }
+  function hotConflict(key) {
+    if (askFor(key)) return true;
+    const c = S.conflicts.get(key);
+    return !!c && Date.now() - c.ts < CONFLICT_SHOW_MS;
+  }
+
+  function personFor(u) {
+    let p = personNodes.get(u);
+    if (p) return p;
+    const root = el('section', 'person');
+    root.setAttribute('aria-label', cap(u));
+    paint(root, u);
+    const head = el('div', 'person-head');
+    const txt = el('div');
+    const st = el('div', 'st');
+    txt.append(el('div', 'nm', cap(u)), st);
+    head.append(avatar(u), txt);
+    const cards = el('div', 'cards');
+    const idle = el('div', 'idle');
+    const idleHead = el('button', 'idle-head');
+    idleHead.type = 'button';
+    const idleT = el('span');
+    idleHead.append(idleT);
+    idleHead.insertAdjacentHTML('beforeend', CHEV);
+    const listWrap = el('div', 'idle-list');
+    const idleRows = el('div');
+    listWrap.append(idleRows);
+    idle.append(idleHead, listWrap);
+    idleHead.addEventListener('click', () => { S.idleOpen.set(u, !idle.classList.contains('open')); markDirty('sessions'); });
+    const none = el('div', 'calm', t('noOpen'));
+    root.append(head, cards);
+    p = { root, st, cards, idle, idleHead, idleT, idleRows, none, seen: 0 };
+    personNodes.set(u, p);
+    return p;
+  }
+
+  const pickSession = (key) => selectTarget(S.target === 's:' + key ? 'all' : 's:' + key, true);
+  function cardFor(s) {
+    let r = cardNodes.get(s.key);
+    if (r) return r;
+    const root = el('article', 'card');
+    root.dataset.key = s.key;
+    root.tabIndex = 0;
+    root.setAttribute('role', 'button');
+    paint(root, s.user);
+    const top = el('div', 'top');
+    const num = el('span', 'num');
+    const status = el('span', 'status');
+    top.append(num, status);
+    const task = el('div', 'task');
+    const now = el('div', 'now');
+    const what = el('span', 'what');
+    const when = el('span', 'when');
+    now.append(what, when);
+    const quote = el('div', 'quote');
+    const clash = el('div', 'clash');
+    const helpers = el('div', 'helpers');
+    root.append(top, task, now, quote, clash, helpers);
+    root.addEventListener('click', (e) => { if (e.target.closest('.helpers-t')) return; pickSession(s.key); });
+    root.addEventListener('keydown', (e) => { if (e.target === root && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickSession(s.key); } });
+    r = { root, num, status, task, what, when, quote, clash, helpers, ts: 0 };
+    cardNodes.set(s.key, r);
+    return r;
+  }
+  function rowFor2(s) {
+    let r = rowNodes.get(s.key);
+    if (r) return r;
+    const root = el('button', 'irow');
+    root.type = 'button';
+    root.dataset.key = s.key;
+    paint(root, s.user);
+    const n = el('span', 'n'), t = el('span', 't'), w = el('span', 'w');
+    root.append(n, t, w);
+    root.addEventListener('click', () => pickSession(s.key));
+    r = { root, n, t, w, ts: 0 };
+    rowNodes.set(s.key, r);
+    return r;
+  }
+  function taskOf(s) { return s.task || (s.lastPrompt ? short(s.lastPrompt, 90) : ''); }
+  function updateRow(r, s) {
+    const task = taskOf(s);
+    setText(r.n, t('sessionN', { n: labelNum(s.label) || '' }).trim());
+    setText(r.t, task || t('noTask'));
+    setCls(r.t, 'ph', !task);
+    r.ts = s.lastActivityAt || 0;
+    setText(r.w, r.ts ? ago(r.ts) : '');
+    const sel = S.target === 's:' + s.key;
+    setCls(r.root, 'selected', sel);
+    r.root.setAttribute('aria-pressed', String(sel));
+  }
+
+  function nowLine(node, s, working, isOn) {
+    node.textContent = '';
+    if (working) {
+      const det = lastDetail.get(s.key);
+      const file = s.currentFile || (det && det.tool === s.currentTool ? det.file : '');
+      const d = doing(s.currentTool, file);
+      node.append(t('nowDoing') + d.verb + (d.obj ? ' ' : ''));
+      if (d.obj) node.append(el('b', null, d.obj));
+    } else if (!isOn) {
+      node.append(t('pcOffline'));
+    } else {
+      node.append(s.lastActivityAt ? t('readyNext') : t('waitTask'));
+    }
+  }
+  function helperDoing(x) {
+    if (x.status !== 'working') return t('helperDone');
+    const det = lastDetail.get(x.key);
+    const dd = doing(x.currentTool, x.currentFile || (det && det.tool === x.currentTool ? det.file : ''));
+    return dd.verb + (dd.obj ? ' ' + dd.obj : '');
+  }
+
+  function updateCard(r, s, subList, working, isOn) {
+    const ask = askFor(s.key);
+    const sel = S.target === 's:' + s.key;
+    setCls(r.root, 'selected', sel);
+    r.root.setAttribute('aria-pressed', String(sel));
+    const num = t('sessionN', { n: labelNum(s.label) || '' }).trim();
+    setText(r.num, num);
+    const broke = !working && !ask && isOn && sessionBroke(s.key);
+    const stText = ask ? t('stAsk') : !isOn ? t('stOff') : working ? t('stWork') : broke ? t('stBroke') : t('stIdle');
+    setText(r.status, stText);
+    r.status.className = 'status ' + (ask ? 'wait' : !isOn ? 'off' : working ? 'work' : broke ? 'broke' : 'idle');
+    const task = taskOf(s);
+    setText(r.task, task || t('noTask'));
+    setCls(r.task, 'ph', !task);
+    const label = `${cap(s.user)}, ${num}: ${task || t('noTaskShort')}. ${stText}.`;
+    if (r.root.getAttribute('aria-label') !== label) r.root.setAttribute('aria-label', label);
+    const sig = [working, isOn, s.currentTool, s.currentFile, (lastDetail.get(s.key) || {}).file, !!s.lastActivityAt].join('|');
+    if (r.what.dataset.sig !== sig) { r.what.dataset.sig = sig; nowLine(r.what, s, working, isOn); }
+    r.ts = s.lastActivityAt || 0;
+    setText(r.when, r.ts ? ago(r.ts) : '');
+    setText(r.quote, s.lastText ? short(s.lastText, 200) : '');
+    // overlap with another session
+    const c = S.conflicts.get(s.key);
+    const show = c && (ask || Date.now() - c.ts < CONFLICT_SHOW_MS);
+    let txt = '', waitLine = '';
+    if (show && c.mode === 'latest') txt = c.won ? t('latestThis', { o: who(c.other) }) : t('latestOther', { o: who(c.other) });
+    else if (show) { const r = reasonOf(c.text); txt = r != null && c.other ? t('similar', { o: who(c.other) }) + humanize(r) : humanize(c.text || t('overlaps')); }
+    if (ask) { if (!txt) txt = t('overlaps'); waitLine = t('waitAnswer', { u: cap(s.user) }); }
+    const csig = txt + '|' + waitLine;
+    if (r.clash.dataset.sig !== csig) {
+      r.clash.dataset.sig = csig;
+      r.clash.textContent = txt;
+      if (waitLine) r.clash.append(el('span', 'wl', waitLine));
+    }
+    setCls(r.clash, 'latest', !!(show && c.mode === 'latest'));
+    // helpers (subagents): one quiet line; several fold behind "+N palīgi"
+    const hs = subList.map((x) => [x.agentType || (x.label || '').split('/').pop() || t('helper'), helperDoing(x), x.status === 'working']);
+    const open = S.helpersOpen.has(s.key);
+    const hsig = JSON.stringify(hs) + open;
+    if (r.helpers.dataset.sig !== hsig) {
+      r.helpers.dataset.sig = hsig;
+      r.helpers.textContent = '';
+      setCls(r.helpers, 'open', open);
+      if (hs.length === 1) {
+        const line = el('div', 'helper');
+        line.append(el('b', null, t('helperOne') + hs[0][0]), el('span', null, '· ' + hs[0][1]));
+        r.helpers.append(line);
+      } else if (hs.length > 1) {
+        const busy = hs.filter((h) => h[2]).length;
+        const t = el('button', 'helpers-t');
+        t.type = 'button';
+        t.setAttribute('aria-expanded', String(open));
+        t.append(el('b', null, helpersText(hs.length)), el('span', null, busy ? tr('helpersBusy', { n: busy }) : tr('helpersDone')));
+        t.insertAdjacentHTML('beforeend', CHEV);
+        t.addEventListener('click', () => { if (S.helpersOpen.has(s.key)) S.helpersOpen.delete(s.key); else S.helpersOpen.add(s.key); markDirty('sessions'); });
+        r.helpers.append(t);
+        for (const [name, d] of hs) {
+          const line = el('div', 'helper more');
+          line.append(el('b', null, name), el('span', null, '· ' + d));
+          r.helpers.append(line);
+        }
+      }
+    }
+  }
+
+  // phone: sticky row of people; tap jumps to that person
+  let switchSig = '';
+  function renderSwitch(users, workCount, online) {
+    const box = $('pswitch');
+    const sig = users.map((u) => `${u}:${workCount.get(u) || 0}:${online && online.has(u) ? 1 : 0}`).join('|');
+    setCls(box, 'show', users.length > 0);
+    if (sig === switchSig) return;
+    switchSig = sig;
+    const active = box.querySelector('.pchip.on');
+    const keep = active ? active.dataset.user : '';
+    box.textContent = '';
+    for (const u of users) {
+      const b = el('button', 'pchip' + (online && online.has(u) ? '' : ' off'));
+      b.type = 'button'; b.dataset.user = u;
+      paint(b, u);
+      b.append(avatar(u), el('span', null, cap(u)));
+      const n = workCount.get(u) || 0;
+      if (n) b.append(el('span', 'cnt', String(n)));
+      b.setAttribute('aria-label', `${cap(u)}${n ? t('pchipWork', { n }) : ''}`);
+      b.addEventListener('click', () => jumpTo(u));
+      if (u === keep) b.classList.add('on');
+      box.append(b);
+    }
+    markSwitch();
+  }
+  // scroll the sessions pane to a person; cards can appear or fold while it moves, so land exactly afterwards
+  let jumpTimer = 0;
+  function jumpTo(u) {
+    const pane = $('sessionsPane');
+    const target = () => { const p = personNodes.get(u); return p && p.root.isConnected ? Math.max(0, pane.scrollTop + p.root.getBoundingClientRect().top - pane.getBoundingClientRect().top - 62) : null; };
+    const t = target();
+    if (t == null) return;
+    pane.scrollTo({ top: t, behavior: 'smooth' });
+    clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(() => { const t2 = target(); if (t2 != null && Math.abs(pane.scrollTop - Math.min(t2, pane.scrollHeight - pane.clientHeight)) > 6) pane.scrollTop = t2; markSwitch(); }, 650);
+  }
+  let switchRaf = 0;
+  function markSwitch() {
+    switchRaf = 0;
+    const box = $('pswitch');
+    if (!box.classList.contains('show') || !isPhone()) return;
+    const pane = $('sessionsPane');
+    const top = pane.getBoundingClientRect().top + 90;
+    let cur = '';
+    for (const [u, p] of personNodes) if (p.root.isConnected && p.root.getBoundingClientRect().top <= top) cur = u;
+    if (!cur) { const first = box.firstChild; cur = first ? first.dataset.user : ''; }
+    for (const b of box.children) {
+      const on = b.dataset.user === cur;
+      if (b.classList.contains('on') !== on) {
+        b.classList.toggle('on', on);
+        // keep the active chip in view by moving the chip row itself (scrollIntoView here would cancel the page's own smooth scroll)
+        if (on) { const l = b.offsetLeft - 18, r = l + b.offsetWidth + 36; if (l < box.scrollLeft) box.scrollLeft = l; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth; }
+      }
+    }
+  }
+  $('sessionsPane').addEventListener('scroll', () => { if (!switchRaf) switchRaf = requestAnimationFrame(markSwitch); }, { passive: true });
+
+  setInterval(() => {
+    for (const r of cardNodes.values()) setText(r.when, r.ts ? ago(r.ts) : '');
+    for (const r of rowNodes.values()) setText(r.w, r.ts ? ago(r.ts) : '');
+    for (const p of personNodes.values()) if (p.seen) setText(p.st, t('notOnline') + ' · ' + ago(p.seen));
+    for (const row of document.querySelectorAll('#feed .ev')) setText(row.lastChild, ago(Number(row.dataset.ts)));
+    for (const t of document.querySelectorAll('#tl [data-ts]')) setText(t, (t.dataset.pre || '') + ago(Number(t.dataset.ts)));
+    let drop = false;
+    for (const [k, r] of TL.results) if (Date.now() - r.ts > RESULT_MS) { TL.results.delete(k); drop = true; }
+    if (drop) renderTimeline();
+    let expired = false;
+    for (const [k, c] of S.conflicts) if (Date.now() - c.ts > CONFLICT_SHOW_MS && !askFor(k)) { S.conflicts.delete(k); expired = true; }
+    for (const [id, a] of S.asks) if (Date.now() - a.ts > ASK_MAX_MS) { S.asks.delete(id); expired = true; }
+    if (expired) { markDirty('sessions'); markDirty('header'); }
+  }, 5000);
+
+  // ================= feed: "Kas notiek" =================
+  const HIDDEN = new Set(['tool', 'tool_done', 'assistant_text', 'stop']);
+  const CONFLICTISH = new Set(['conflict', 'conflict_ack', 'merge_lost', 'lead']);
+  const CMODES = [['auto', t('mAuto'), t('tipAuto')],
+    ['ask', t('mAsk'), t('tipAsk')],
+    ['latest', t('mLatest'), t('tipLatest')],
+    ['off', t('mOff'), t('tipOff')]];
+  const CMODE_NAME = Object.fromEntries(CMODES.map((m) => [m[0], m[1]]));
+
+  // wake-up turns and kopa's own slash commands are not tasks
+  function isSystemPrompt(t) { t = String(t || '').trim(); return !t || t[0] === '<' || /^\/kopa\b/i.test(t) || /Stop hook feedback/.test(t); }
+  function visible(ev) {
+    if (HIDDEN.has(ev.kind)) return false;
+    if (ev.kind === 'prompt' && isSystemPrompt(ev.text)) return false;
+    if (S.onlyConflicts) return CONFLICTISH.has(ev.kind);
+    return true;
+  }
+  function userOf(ev) {
+    if (ev.user) return ev.user;
+    const s = ev.sessionKey && S.sessions.get(ev.sessionKey);
+    if (s) return s.user;
+    const m = /^([^#]+)#/.exec(ev.label || '');
+    return m ? m[1] : '';
+  }
+  function actor(ev) {
+    if (ev.label) return who(ev.label);
+    return cap(userOf(ev));
+  }
+  // sentence parts: strings, {b: bold text} or {tag: pill}
+  function sentence(ev) {
+    const P = (...a) => a;
+    const file = ev.path ? baseName(ev.path) : '';
+    switch (ev.kind) {
+      case 'prompt': {
+        // system-injected turns (wake-ups) and kopa's own slash commands are not tasks: keep them out of the feed
+        const pt = String(ev.text || '').trim();
+        return { parts: P({ b: actor(ev) }, t('started'), short(pt, 110)) };
+      }
+      case 'file_sync': {
+        const name = { b: cap(userOf(ev)) || actor(ev).replace(/ \(.*\)$/, '') };
+        const files = ev.files && ev.files.length ? ev.files : [file || t('aFile')];
+        if (files.length === 1) return { parts: P(name, t('changed'), { b: files[0] }) };
+        if (files.length === 2) return { parts: P(name, t('changed'), { b: files[0] }, t('and'), { b: files[1] }) };
+        return { parts: P(name, t('changed'), { b: filesAcc(files.length) }), title: files.slice(-14).reverse().join(', ') };
+      }
+      case 'merge': return { parts: file ? P(t('mergePre'), { b: file }, ' ', t('mergePost')) : P(t('mergedNoFile')), sys: 'merge' };
+      case 'ai_merge': return { parts: file ? P(t('aiMerged'), ' ', { b: file }) : P(t('aiMergedNoFile')), sys: 'ai' };
+      case 'merge_lost': return { parts: P(t('mergeLost'), file ? ': ' : '', file ? { b: file } : '', t('copyKept')), cls: 'conflict', title: ev.text ? humanize(ev.text) : '' };
+      case 'conflict':
+        if (ev.mode === 'latest') {
+          const w = winnerLabel(ev);
+          return { parts: P({ tag: t('mLatest') }, w ? { b: who(w) } : '', w ? '. ' : '', humanize(reasonOf(ev.text) || ev.text || '')), user: w ? (/^([^#]+)#/.exec(w) || [])[1] : null };
+        }
+        {
+          const r = reasonOf(ev.text);
+          const body = r != null && ev.label && ev.withLabel
+            ? P({ b: who(ev.label) }, t('and'), { b: who(ev.withLabel) }, ': ', humanize(r))
+            : P(humanize(ev.text || t('twoWant')));
+          if (ev.cancelled) return { parts: [...body, { q: t('notOverlap') }], cls: 'cancelled' };
+          return { parts: body, cls: 'conflict' };
+        }
+      case 'conflict_ack': return { parts: P(humanize(ev.text || (actor(ev) + t('decided')))) };
+      case 'message': {
+        // newer hubs send structured fields; older ones only "anna#1 → janis: text" or "anna (panelis) → visiem: text"
+        const m = /^(.{1,60}?) → ([^:]{1,60}): ([\s\S]*)$/.exec(ev.text || '');
+        const rawFrom = ev.fromLabel || ev.from || (m ? m[1].replace(/\s*\((panelis|panel|cli)\)\s*$/i, '').trim() : '');
+        const rawTo = ev.toAll ? '' : (ev.toLabel || ev.toUser || (m ? m[2].trim() : ''));
+        const from = rawFrom ? who(rawFrom) : (actor(ev) || t('someone'));
+        const to = rawTo && !/^(visi|visiem|all|everyone|\*)$/i.test(rawTo) ? who(rawTo) : '';
+        const body = ev.body != null ? String(ev.body) : (m ? m[3] : (ev.text || ''));
+        return { parts: P({ b: from || t('someone') }, to ? ' → ' : t('toAll'), to ? { b: to } : ''), bubble: body, user: rawFrom ? (/^([^#]+)/.exec(rawFrom) || [])[1] : null };
+      }
+      case 'session_start': return { parts: P({ b: cap(userOf(ev)) }, t('opened'), ev.label && labelNum(ev.label) ? t('sessionLcN', { n: labelNum(ev.label) }) : t('sessionLc')) };
+      case 'session_end': return { parts: P({ b: cap(userOf(ev)) }, t('closed'), ev.label && labelNum(ev.label) ? t('sessionLcN', { n: labelNum(ev.label) }) : t('sessionLc')) };
+      case 'online': return { parts: P({ b: cap(userOf(ev)) }, t('joined')) };
+      case 'offline': return { parts: P({ b: cap(userOf(ev)) }, t('left')) };
+      case 'claim_overtake': return { parts: P({ b: actor(ev) }, t('tookOver'), { b: file || t('aFile') }) };
+      case 'settings': {
+        const m = ev.conflictMode || (ev.setting === 'conflictMode' && ev.value) || (S.settings && S.settings.conflictMode);
+        return { parts: P({ b: cap(userOf(ev)) || t('someone') }, t('setMode'), { b: CMODE_NAME[m] || humanize(ev.text || '') }) };
+      }
+      case 'changeset': {
+        // text: '#3 anna#1: index.html · "prompt"' (or 'atcelta kopa #2', 'labots ar roku', 'bez prompta')
+        const m = /^#(\d+) (\S+): [\s\S]*? · ([\s\S]*)$/.exec(ev.text || '');
+        const lbl = ev.label || (m && m[2]) || ev.user || '';
+        const title = (m ? m[3] : '').replace(/^"([\s\S]*)"$/, '$1');
+        const files = Array.isArray(ev.files) ? ev.files : [];
+        return { parts: P({ b: lbl ? who(lbl) : t('someone') }, t('finishedSet'), { seq: '#' + (ev.seq || (m && m[1]) || '') }), pq: title, chips: files, more: Math.max(0, (ev.count || 0) - files.length), cls: 'csrow' };
+      }
+      case 'decision': {
+        const lbl = ev.label || ev.user || '';
+        const body = (ev.text || '').replace(/^[^:]*:\s*/, ''); // strip the leading "label: "
+        const files = Array.isArray(ev.files) ? ev.files : [];
+        return { parts: P({ b: lbl ? who(lbl) : t('someone') }, t('sharedDecision'), body), chips: files, cls: 'csrow' };
+      }
+      case 'undo': {
+        const files = Array.isArray(ev.files) ? ev.files : [];
+        const kept = Array.isArray(ev.kept) ? ev.kept : [];
+        const keptl = kept.length ? t('kept', { f: kept.map((k) => baseName(k.path)).join(', '), w: kept[0].why || t('keptWhy') }) : '';
+        return { parts: P({ b: cap(ev.user) || t('someone') }, files.length ? t('undidSet') : t('triedUndo'), { seq: '#' + (ev.seq || '') }), chips: files, keptl, cls: 'undo', title: humanize(ev.text || '') };
+      }
+      default: return { parts: P({ b: actor(ev) }, ' ', humanize(ev.text || ev.kind || '')) };
+    }
+  }
+  const MERGE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.2v9.6"/><path d="M6 8c0 3 3 4 9.8 4"/></svg>';
+  function filesAcc(n) { return t('filesN', { n }); }
+  function fillSentence(s, sen) {
+    s.textContent = '';
+    for (const p of sen.parts) {
+      if (!p) continue;
+      if (typeof p === 'string') s.append(p);
+      else if (p.b) s.append(el('b', null, p.b));
+      else if (p.tag) s.append(el('span', 'tag', p.tag));
+      else if (p.q) s.append(el('span', 'q', p.q));
+      else if (p.seq) s.append(el('span', 'seq', p.seq));
+    }
+    if (sen.pq) s.append(el('span', 'pq', short(sen.pq, 140)));
+    if (sen.keptl) s.append(el('span', 'keptl', sen.keptl));
+    if (sen.title) s.title = sen.title; else s.removeAttribute('title');
+  }
+  function rowFor(ev, animate) {
+    if (ev.kind === 'lead') return leadRow(ev, animate);
+    const sen = sentence(ev);
+    const row = el('div', 'ev' + (sen.cls ? ' ' + sen.cls : '') + (animate ? ' in' : ''));
+    row.dataset.ts = String(ev.ts);
+    if (ev.kind === 'conflict') { const cid = conflictIdOf(ev); if (cid) row.dataset.cid = cid; }
+    let av;
+    if (sen.sys === 'merge') { av = el('div', 'av sm sys'); av.innerHTML = MERGE_SVG; }
+    else if (sen.sys === 'ai') av = el('div', 'av sm ai', 'AI');
+    else {
+      const u = sen.user || userOf(ev);
+      av = u ? avatar(u, 'sm') : el('div', 'av sm sys', 'n');
+    }
+    const tx = el('div');
+    const s = el('div', 's');
+    fillSentence(s, sen);
+    tx.append(s);
+    if (sen.bubble) tx.append(el('div', 'bubble', sen.bubble));
+    if (sen.chips && sen.chips.length) tx.append(fileChips(sen.chips, 4, sen.more, 'fchips', 0));
+    row.append(av, tx, el('div', 'tm', ago(ev.ts)));
+    return row;
+  }
+
+  // file syncs coalesce per person: one row "Anna nomainīja 14 failus" while the changes keep coming (10 s window)
+  const syncRows = new Map(); // user -> {row, ts, ev, files:Set}
+  const mergeRows = new Map(); // kind:path -> {row, ts}: the same file merged again and again is one row
+  const FRESH_MAX = 60;       // at most this many new rows per frame; a bigger burst keeps only the newest
+  let pending = [];
+  function queueEvent(ev) { if (!visible(ev)) return; pending.push(ev); markDirty('rows'); }
+  function syncRow(g, animate) {
+    const ev = Object.assign({}, g.ev, { ts: g.ts, files: [...g.files] });
+    if (!g.row) g.row = rowFor(ev, animate);
+    else { fillSentence(g.row.querySelector('.s'), sentence(ev)); g.row.dataset.ts = String(g.ts); setText(g.row.lastChild, ago(g.ts)); }
+    return g.row;
+  }
+  function nearTop(feed, row, fresh) {
+    if (fresh.includes(row)) return true;
+    if (!row.isConnected) return false;
+    let n = feed.firstElementChild;
+    for (let i = 0; n && i < 8 - Math.min(fresh.length, 7); i++, n = n.nextElementSibling) if (n === row) return true;
+    return false;
+  }
+  function flushRows() {
+    if (!pending.length) return;
+    const feed = $('feed');
+    const empty = feed.querySelector('.feed-empty');
+    if (empty) empty.remove();
+    const animate = pending.length <= 4;
+    const fresh = [];
+    for (const ev of pending) {
+      if (ev.kind === 'file_sync') {
+        const key = userOf(ev);
+        const name = ev.path ? baseName(ev.path) : t('aFile');
+        const prev = syncRows.get(key);
+        if (prev && ev.ts - prev.ts < SYNC_COLLAPSE_MS && nearTop(feed, prev.row, fresh)) {
+          prev.ts = ev.ts; prev.files.delete(name); prev.files.add(name);
+          syncRow(prev, false);
+          continue;
+        }
+        const g = { row: null, ts: ev.ts, ev, files: new Set([name]) };
+        syncRows.set(key, g);
+        fresh.push(syncRow(g, animate));
+      } else if ((ev.kind === 'merge' || ev.kind === 'ai_merge') && ev.path) {
+        const key = ev.kind + ':' + ev.path;
+        const prev = mergeRows.get(key);
+        if (prev && ev.ts - prev.ts < SYNC_COLLAPSE_MS && nearTop(feed, prev.row, fresh)) { prev.ts = ev.ts; prev.row.dataset.ts = String(ev.ts); continue; }
+        const row = rowFor(ev, animate);
+        mergeRows.set(key, { row, ts: ev.ts });
+        if (mergeRows.size > 200) mergeRows.delete(mergeRows.keys().next().value);
+        fresh.push(row);
+      } else fresh.push(rowFor(ev, animate));
+    }
+    pending = [];
+    if (fresh.length > FRESH_MAX) fresh.splice(0, fresh.length - FRESH_MAX);
+    if (fresh.length) {
+      const frag = document.createDocumentFragment();
+      for (let i = fresh.length - 1; i >= 0; i--) frag.append(fresh[i]);
+      const keep = feed.scrollTop > 4, before = feed.scrollHeight;
+      feed.prepend(frag);
+      if (keep) feed.scrollTop += feed.scrollHeight - before;
+    }
+    while (feed.children.length > MAX_ROWS) feed.lastChild.remove();
+  }
+  function rebuildFeed() {
+    pending = []; syncRows.clear(); mergeRows.clear();
+    const feed = $('feed');
+    feed.textContent = '';
+    const rows = [];
+    const lastSync = new Map();
+    for (const ev of S.events) {
+      if (!visible(ev)) continue;
+      if (ev.kind === 'file_sync') {
+        const key = userOf(ev);
+        const name = ev.path ? baseName(ev.path) : t('aFile');
+        const prev = lastSync.get(key);
+        if (prev && ev.ts - prev.ts < SYNC_COLLAPSE_MS && rows.length - prev.at <= 8) { prev.ts = ev.ts; prev.files.delete(name); prev.files.add(name); continue; }
+        const item = { ev, ts: ev.ts, key, files: new Set([name]), at: rows.length };
+        lastSync.set(key, item);
+        rows.push(item);
+      } else rows.push({ ev });
+    }
+    const frag = document.createDocumentFragment();
+    let n = 0;
+    for (let i = rows.length - 1; i >= 0 && n < MAX_ROWS; i--, n++) {
+      const it = rows[i];
+      if (it.key) {
+        const g = { row: null, ts: it.ts, ev: it.ev, files: it.files };
+        frag.append(syncRow(g, false));
+        if (!syncRows.has(it.key)) syncRows.set(it.key, g);
+      } else frag.append(rowFor(it.ev, false));
+    }
+    if (!n) frag.append(el('div', 'feed-empty', S.onlyConflicts ? t('feedNoConf') : t('feedEmpty')));
+    feed.append(frag);
+    feed.scrollTop = 0;
+  }
+  $('onlyConf').addEventListener('click', () => {
+    S.onlyConflicts = !S.onlyConflicts;
+    setCls($('onlyConf'), 'on', S.onlyConflicts);
+    $('onlyConf').setAttribute('aria-pressed', String(S.onlyConflicts));
+    rebuildFeed();
+  });
+
+  // ================= composer =================
+  function targetsList() {
+    const { users } = peopleList();
+    const tops = [...S.sessions.values()].filter((s) => !s.parentKey)
+      .sort((a, b) => userSort(a.user || '', b.user || '') || labelNum(a.label) - labelNum(b.label));
+    const out = [{ v: 'all', name: t('everyone') }];
+    for (const u of users) out.push({ v: 'u:' + u, name: cap(u), user: u });
+    const crowded = tops.length > 4;
+    for (const s of tops) if (!crowded || S.target === 's:' + s.key) out.push({ v: 's:' + s.key, name: t('userSession', { u: cap(s.user), n: labelNum(s.label) || '' }).trim(), user: s.user });
+    return out;
+  }
+  function renderTargets() {
+    const box = $('targets');
+    const list = targetsList();
+    if (!list.some((t) => t.v === S.target)) S.target = 'all';
+    const sig = list.map((t) => t.v + '=' + t.name).join('|');
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      box.textContent = '';
+      for (const t of list) {
+        const b = el('button', 'tchip' + (t.v === 'all' ? ' all' : ''));
+        b.type = 'button'; b.dataset.target = t.v;
+        b.setAttribute('role', 'radio');
+        if (t.user) { paint(b, t.user); b.append(avatar(t.user, 'xs')); }
+        b.append(t.name);
+        b.addEventListener('click', () => selectTarget(t.v, false));
+        box.append(b);
+      }
+    }
+    for (const b of box.children) { setCls(b, 'on', b.dataset.target === S.target); b.setAttribute('aria-checked', String(b.dataset.target === S.target)); }
+    const t = list.find((x) => x.v === S.target);
+    $('msg').placeholder = S.target === 'all' ? tr('msgAll') : tr('msgTo', { name: t ? t.name : '' });
+  }
+  function selectTarget(v, fromCard) {
+    S.target = v;
+    renderTargets();
+    markDirty('sessions');
+    const chip = $('targets').querySelector(`[data-target="${CSS.escape(v)}"]`);
+    if (chip && chip.scrollIntoView) chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (fromCard && v !== 'all' && isPhone()) { setView('feed'); setTimeout(() => $('msg').focus(), 50); }
+  }
+  function targetOf(v) {
+    if (v.startsWith('u:')) return { user: v.slice(2) };
+    if (v.startsWith('s:')) return { sessionKey: v.slice(2) };
+    return { all: true };
+  }
+  function updateSendState() { $('send').disabled = !($('msg').value.trim() && S.conn === 'open'); }
+  let noteTimer = 0;
+  function showNote(t) { setText($('note'), t); clearTimeout(noteTimer); noteTimer = setTimeout(() => setText($('note'), ''), 4000); }
+  $('msg').addEventListener('input', updateSendState);
+  $('composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('msg').value.trim();
+    if (!text) return;
+    if (!send({ t: 'message', to: targetOf(S.target), text })) { showNote(t('notSent')); return; }
+    $('msg').value = '';
+    updateSendState();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey
+      && !document.body.classList.contains('joining') && !$('gate').classList.contains('show')) {
+      e.preventDefault();
+      if (isPhone()) setView('feed');
+      $('msg').focus();
+    } else if (e.key === 'Escape' && t === $('msg')) $('msg').blur();
+  });
+
+  // ================= conflict mode =================
+  function renderCmode() {
+    const mode = S.settings && S.settings.conflictMode;
+    for (const box of document.querySelectorAll('[data-cmode]')) {
+      if (!box.firstChild) {
+        box.append(el('span', 'cm-l', t('cmodeL')));
+        const seg = el('div', 'cm-seg');
+        seg.setAttribute('role', 'radiogroup');
+        seg.setAttribute('aria-label', t('cmodeAria'));
+        for (const [v, name, tip] of CMODES) {
+          const b = el('button', null, name);
+          b.type = 'button'; b.dataset.v = v; b.title = tip; b.setAttribute('role', 'radio');
+          b.addEventListener('click', () => setConflictMode(v));
+          seg.append(b);
+        }
+        box.append(seg);
+      }
+      for (const b of box.querySelectorAll('button')) {
+        setCls(b, 'on', b.dataset.v === mode);
+        b.setAttribute('aria-checked', b.dataset.v === mode ? 'true' : 'false');
+        b.disabled = S.conn !== 'open';
+      }
+    }
+  }
+  function setConflictMode(v) {
+    if (S.settings.conflictMode === v) return;
+    if (!send({ t: 'settings', conflictMode: v })) { showNote(t('notConn')); return; }
+    S.settings = Object.assign({}, S.settings, { conflictMode: v }); // optimistic; next state confirms
+    renderCmode();
+  }
+
+  // ================= toasts =================
+  const toasted = new Set();
+  const OVERLAP_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>';
+  const toastKill = new Map();
+  function killToast(id) { const k = toastKill.get(id); if (k) k(); }
+  function toast(title, body, id, iconNode, urgent) {
+    if (id && toasted.has(id)) return;
+    if (id) toasted.add(id);
+    const box = $('toasts');
+    const t = el('div', 'toast');
+    t.setAttribute('role', urgent ? 'alert' : 'status');   // screen readers: a waiting conflict interrupts, the rest is polite
+    t.setAttribute('aria-live', urgent ? 'assertive' : 'polite');
+    let ic = iconNode;
+    if (!ic) { ic = el('div', 'ic'); ic.innerHTML = OVERLAP_SVG; }
+    const tx = el('div');
+    tx.append(el('div', 'tt', title));
+    if (body) tx.append(el('div', 'tb', body));
+    t.append(ic, tx);
+    box.prepend(t);
+    while (box.children.length > 3) box.lastChild.remove();
+    requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+    const kill = () => { if (id) toastKill.delete(id); t.classList.remove('show'); setTimeout(() => t.remove(), 350); };
+    if (id) toastKill.set(id, kill);
+    t.addEventListener('click', kill);
+    setTimeout(kill, 7000);
+  }
+
+  // ================= phone tabs =================
+  function setView(v) {
+    setCls(document.body, 'view-feed', v === 'feed');
+    setCls(document.body, 'view-tl', v === 'tl');
+    for (const b of document.querySelectorAll('#tabs button')) setCls(b, 'on', b.dataset.view === v);
+  }
+  for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => setView(b.dataset.view));
+
+  // ================= token gate =================
+  function showGate(err) { $('gate').classList.add('show'); setText($('gateErr'), err || ''); setTimeout(() => $('gateToken').focus(), 50); }
+  $('gateForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('gateToken').value.trim();
+    if (!v) return;
+    token = v;
+    try { localStorage.setItem('kopa.token', token); } catch (x) {}
+    $('gate').classList.remove('show');
+    backoff = 300;
+    loadInvite();
+    connect();
+  });
+
+  // ================= invite: join screen + host banner =================
+  const BASE = location.pathname.replace(/[^/]*$/, '');
+  const CHECK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function agentUsers() {
+    return new Set(S.online.filter((o) => o && o.role !== 'dashboard' && o.user).map((o) => String(o.user).toLowerCase()));
+  }
+  function publicBase() {
+    const pb = J.api && typeof J.api.publicBase === 'string' && J.api.publicBase;
+    return String(pb || (location.origin + BASE)).replace(/\/+$/, '');
+  }
+  function loadInvite() {
+    if (!token || J.loading || J.api) return;
+    J.loading = true;
+    fetch(BASE + 'api/invite?token=' + encodeURIComponent(token))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && typeof d === 'object') J.api = d; })
+      .catch(() => {})
+      .then(() => { J.loading = false; renderJoin(); renderInvite(); revealJoin(); });
+  }
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+    try { // plain http (LAN address) has no clipboard API
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function wireCopy(btn, getText, idle, selectNode) {
+    const run = async () => {
+      const ok = await copyText(getText());
+      clearTimeout(btn._t);
+      if (ok) { btn.classList.add('done'); btn.innerHTML = CHECK_SVG; btn.append(t('copied')); }
+      else {
+        if (selectNode) { const r = document.createRange(); r.selectNodeContents(selectNode); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        setText(btn, J.os === 'win' ? t('selCtrl') : t('selCmd'));
+      }
+      btn._t = setTimeout(() => { btn.classList.remove('done'); setText(btn, idle); }, 2000);
+    };
+    btn.addEventListener('click', run);
+    return run;
+  }
+
+  // ---- join screen (the invited person) ----
+  function detectOS() {
+    const p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') + ' ' + (navigator.userAgent || '');
+    return /windows|win32|win64/i.test(p) ? 'win' : 'mac';
+  }
+  function joinHost() {
+    if (J.api && J.api.host) return String(J.api.host);
+    for (const u of agentUsers()) if (u !== inviteKey) return u;
+    for (const s of S.sessions.values()) if (s.user && s.user.toLowerCase() !== inviteKey) return s.user;
+    return '';
+  }
+  function joinCommand() {
+    const pb = publicBase(), t = encodeURIComponent(token), as = encodeURIComponent(inviteKey);
+    // the URL is quoted: zsh (the Mac default shell) would otherwise choke on the "?"
+    return J.os === 'win'
+      ? ["irm '", `${pb}/i/${t}.ps1?as=${as}`, "' | iex"]
+      : ["curl -fsSL '", `${pb}/i/${t}?as=${as}`, "' | bash"];
+  }
+  function filesText(n) { return t('files', { n }); }
+  function swapText(node, fill) {
+    node.classList.add('fade');
+    setTimeout(() => { fill(); node.classList.remove('fade'); }, 220);
+  }
+  function fillJoinSub() {
+    const sub = $('jSub');
+    const host = joinHost();
+    const project = (J.api && J.api.project) || S.project || '';
+    const files = J.api && Number.isFinite(J.api.files) ? J.api.files : null;
+    const hostOn = host ? (S.gotState ? agentUsers().has(host.toLowerCase())
+      : ((J.api && J.api.online) || []).some((u) => String(u).toLowerCase() === host.toLowerCase())) : false;
+    const sig = [project, files, host, hostOn].join('|');
+    if (sub.dataset.sig === sig) return;
+    sub.dataset.sig = sig;
+    sub.textContent = '';
+    const parts = [];
+    if (project) { const sp = el('span', null, t('projectPre')); sp.append(el('b', null, project)); parts.push([sp]); }
+    if (files != null) parts.push([el('span', null, filesText(files))]);
+    if (host) parts.push([el('span', hostOn ? 'on' : '', t(hostOn ? 'isOnline' : 'isOffline', { h: cap(host) }))]);
+    parts.forEach((p, i) => { if (i) sub.append(' · '); sub.append(...p); });
+  }
+  function renderJoin() {
+    if (!J.active || J.done) return;
+    const host = joinHost();
+    const h = $('jHost');
+    if (host) { paint(h, host); h.classList.remove('sys'); setText(h, cap(host).charAt(0)); } else { h.classList.add('sys'); setText(h, 'n'); }
+    paint($('jMe'), inviteKey); setText($('jMeL'), cap(invite).charAt(0));
+    paint($('jWait'), inviteKey);
+    if (!J.success) {
+      setText($('jTitle'), host ? t('invites', { h: cap(host) }) : t('invited'));
+      fillJoinSub();
+    }
+    const cmd = joinCommand(), code = $('jCode'), sig = cmd.join('');
+    if (code.dataset.sig !== sig) {
+      code.dataset.sig = sig;
+      code.textContent = '';
+      code.append(cmd[0], el('span', 'u', cmd[1]), cmd[2]);
+    }
+    setText($('jLabel'), J.os === 'win' ? t('pastePs') : t('pasteTerm'));
+    setText($('jOs'), J.os === 'win' ? t('onMac') : t('onWin'));
+  }
+  function revealJoin() { if (J.active && !J.done) $('join').classList.add('ready'); }
+  function checkJoin() {
+    if (!J.active || J.done || J.success) return;
+    if (agentUsers().has(inviteKey)) {
+      if (!J.seenWaiting) finishJoin(true);   // was already connected when the link was opened
+      else joinSuccess();
+      return;
+    }
+    J.seenWaiting = true;
+    renderJoin();
+    revealJoin();
+  }
+  function joinSuccess() {
+    if (J.success || J.done) return;
+    J.success = true;
+    revealJoin();
+    const host = joinHost();
+    $('join').classList.add('joined');
+    swapText($('jTitle'), () => setText($('jTitle'), t('welcome', { n: cap(invite) })));
+    swapText($('jSub'), () => { $('jSub').dataset.sig = ''; setText($('jSub'), host ? t('together', { h: cap(host) }) : t('allSet')); });
+    setText($('jWaitText'), t('openingPanel'));
+    setTimeout(() => finishJoin(false), 1600);
+  }
+  function finishJoin(instant) {
+    if (J.done) return;
+    J.done = true;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('invite');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+    if (instant) document.body.classList.remove('joining');
+    else { $('join').classList.add('leaving'); setTimeout(() => document.body.classList.remove('joining'), 520); }
+  }
+  J.os = detectOS();
+  if (J.active) {
+    wireCopy($('jCopy'), () => joinCommand().join(''), t('copy'), $('jCode'));
+    $('jCode').addEventListener('click', () => $('jCopy').click());
+    $('jOs').addEventListener('click', () => { J.os = J.os === 'win' ? 'mac' : 'win'; renderJoin(); });
+    $('jSkip').addEventListener('click', () => finishJoin(false));
+    setTimeout(revealJoin, 700); // never keep a blank screen if the hub is slow
+  }
+
+  // ---- host banner: invite the other person ----
+  function inviteName() {
+    const v = $('iName').value.trim().toLowerCase().replace(/\s+/g, '-');
+    return v || t('partner');
+  }
+  function inviteLink() { return `${publicBase()}/?token=${encodeURIComponent(token)}&invite=${encodeURIComponent(inviteName())}`; }
+  function renderInvite() {
+    const show = !!token && !invite && S.gotState && !S.sawTwo && agentUsers().size <= 1 && peopleList().users.length <= 1;
+    setCls($('invite'), 'show', show);
+    if (!show) return;
+    const t = token.length > 8 ? token.slice(0, 6) + '…' : token;
+    setText($('iLink'), `${publicBase().replace(/^https?:\/\//, '')}/?token=${t}&invite=${inviteName()}`);
+  }
+  (() => {
+    const inp = $('iName');
+    let saved = '';
+    try { saved = localStorage.getItem('kopa.inviteName') || ''; } catch (e) {}
+    inp.value = saved || t('partner');
+    const fit = () => { inp.style.width = Math.max(5, inp.value.length + 1) + 'ch'; };
+    fit();
+    inp.addEventListener('input', () => { fit(); try { localStorage.setItem('kopa.inviteName', inp.value.trim()); } catch (e) {} renderInvite(); });
+    inp.addEventListener('focus', () => inp.select());
+    wireCopy($('iCopy'), inviteLink, t('copyLink'), $('iLink'));
+    $('iLink').addEventListener('click', () => $('iCopy').click());
+  })();
+  function notifyOnline() {
+    const now = agentUsers();
+    if (now.size >= 2) S.sawTwo = true;
+    if (S.knownOnline && !(J.active && !J.done)) {
+      for (const u of now) {
+        if (S.knownOnline.has(u)) continue;
+        const av = avatar(u, 'tav');
+        toast(t('connected', { u: cap(u) }), now.size >= 2 ? t('nowTogether') : '', null, av);
+      }
+    }
+    if (S.knownOnline && (now.size !== S.knownOnline.size || [...now].some((u) => !S.knownOnline.has(u)))) markDirty('header');
+    S.knownOnline = now;
+  }
+
+  // ================= file chips (timeline + feed) =================
+  function fileChips(files, max, extra, cls, lim = 30) {
+    const box = el('div', 'chips' + (cls ? ' ' + cls : ''));
+    const list = (files || []).map((f) => (typeof f === 'string' ? { path: f } : f)).filter((f) => f && f.path);
+    for (const f of list.slice(0, max)) {
+      const p = String(f.path);
+      const c = el('span', 'chip' + (f.deleted ? ' del' : f.created ? ' new' : ''));
+      if (f.created && !f.deleted) c.append(el('i', null, '+'));
+      c.append(el('span', null, p.length > lim ? baseName(p) : p));
+      c.title = p + (f.created ? t('fNew') : f.deleted ? t('fDel') : '') + (f.writes > 1 ? t('fEdits', { n: f.writes }) : '');
+      box.append(c);
+    }
+    const more = Math.max(0, list.length - max) + (extra || 0);
+    if (more) box.append(el('span', 'chip more', `+${more}`));
+    return box;
+  }
+
+  // ================= team lead decisions =================
+  const LEAD_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></svg>';
+  const BASIS = { goal: t('bGoal'), newest: t('bNewest'), compatible: t('bCompatible'), human: t('bHuman') };
+  const userOfLabel = (l) => { const m = /^([^#\s/]+)#/.exec(String(l || '')); return m ? m[1] : String(l || ''); };
+  function leadNames(ev) {
+    return {
+      w: ev.winnerLabel ? who(ev.winnerLabel) : cap(ev.winnerUser), wu: ev.winnerUser || userOfLabel(ev.winnerLabel),
+      l: ev.loserLabel ? who(ev.loserLabel) : cap(ev.loserUser), lu: ev.loserUser || userOfLabel(ev.loserLabel),
+    };
+  }
+  function leadHead(ev) {
+    const n = leadNames(ev);
+    if (ev.decision === 'both') return t('hBoth');
+    if (ev.decision === 'ask') return t('hAsk');
+    return n.w ? t('hWin', { w: n.w }) : t('hOne');
+  }
+  function leadIcon(cls) { const i = el('span', 'lead-ic' + (cls ? ' ' + cls : '')); i.innerHTML = LEAD_SVG; return i; }
+  function wpill(user, name, cls, tail) {
+    const p = el('span', 'wpill ' + cls);
+    paint(p, user);
+    p.append(avatar(user, 'xs'), name + (tail ? ' ' + tail : ''));
+    return p;
+  }
+  function leadRow(ev, animate) {
+    const row = el('div', 'ev lead' + (animate ? ' in' : ''));
+    row.dataset.ts = String(ev.ts);
+    const n = leadNames(ev);
+    const tx = el('div');
+    tx.append(el('div', 'lead-k', t('leadK')));
+    const h = el('div', 'lead-h');
+    h.append(el('b', null, cap(leadHead(ev))));
+    if (BASIS[ev.basis]) h.append(el('span', 'basis', ' · ' + BASIS[ev.basis]));
+    tx.append(h);
+    const reason = humanize(ev.reason || ev.text || '');
+    if (reason) tx.append(el('div', 'lead-r', reason));
+    if (ev.text && ev.reason) row.title = humanize(ev.text);
+    const pills = el('div', 'lead-who');
+    if (ev.decision === 'both') {
+      if (n.w) pills.append(wpill(n.wu, n.w, 'win', t('continues')));
+      if (n.l) pills.append(wpill(n.lu, n.l, 'win', t('continues')));
+    } else if (ev.decision === 'ask') {
+      if (n.w) pills.append(wpill(n.wu, n.w, 'lose', ''));
+      if (n.l) pills.append(wpill(n.lu, n.l, 'lose', ''));
+    } else {
+      if (n.w) pills.append(wpill(n.wu, n.w, 'win', t('continues')));
+      if (n.l) pills.append(wpill(n.lu, n.l, 'lose', t('stepsBack')));
+    }
+    if (pills.firstChild) tx.append(pills);
+    row.append(leadIcon(), tx, el('div', 'tm', ago(ev.ts)));
+    return row;
+  }
+  const decSeen = new Set(); let decPrimed = false;
+  function renderDecs() {
+    const list = $('decsList');
+    const sig = S.leads.map((e) => (e.id || e.ts) + who(e.winnerLabel || '') + who(e.loserLabel || '')).join('|');
+    setText($('decsN'), String(S.leads.length));
+    if (list.dataset.sig === sig) return;
+    list.dataset.sig = sig;
+    list.textContent = '';
+    if (!S.leads.length) list.append(el('div', 'decs-empty', t('decsEmpty')));
+    for (const ev of S.leads) {
+      const id = String(ev.id || ev.ts);
+      const row = el('div', 'dec' + (decPrimed && !decSeen.has(id) ? ' in' : ''));
+      decSeen.add(id);
+      const n = leadNames(ev);
+      const t = el('div', 'dt');
+      if (ev.decision === 'both') { t.append(el('b', null, n.w || '?'), tr('and'), el('b', null, n.l || '?'), tr('dBoth')); row.append(leadIcon()); }
+      else if (ev.decision === 'ask') { t.append(tr('dAsk'), el('b', null, n.w || '?'), tr('dOr'), el('b', null, n.l || '?')); row.append(leadIcon()); }
+      else { t.append(el('b', null, n.w || '?'), tr('dWin')); if (n.l) t.append(', ', n.l, tr('dLose')); const a = avatar(n.wu, 'xs'); a.style.width = a.style.height = '26px'; a.style.fontSize = '12px'; row.append(a); }
+      const body = el('div');
+      body.append(t);
+      const r = humanize(ev.reason || ev.text || '');
+      if (r) body.append(el('div', 'dr', r));
+      row.title = (BASIS[ev.basis] ? BASIS[ev.basis] + ' · ' : '') + ago(ev.ts);
+      row.append(body);
+      list.append(row);
+    }
+    decPrimed = true;
+  }
+
+  // ================= change set timeline =================
+  const TL = { list: [], git: undefined, loaded: false, err: '', primed: false, seen: new Set(), confirm: null, confirmBack: null, busy: null, results: new Map(), preview: new Map(), prevOpen: new Set(), timer: 0, inflight: false, again: false };
+  const RESULT_MS = 60 * 1000;
+  const GIT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M2.5 12h5.9M15.6 12h5.9"/></svg>';
+  function loadTimeline() {
+    if (DEMO) { TL.loaded = true; renderTimeline(); return; }
+    if (!token) return;
+    if (TL.inflight) { TL.again = true; return; }
+    TL.inflight = true;
+    fetch(BASE + 'api/changesets?n=50', { headers: { 'x-kopa-token': token }, cache: 'no-store' })
+      .then((r) => r.json().catch(() => ({})).then((d) => {
+        if (!r.ok) throw new Error(r.status === 404 ? t('tlOld') : (d && d.error) || 'HTTP ' + r.status);
+        TL.list = Array.isArray(d.changesets) ? d.changesets : [];
+        TL.git = d.git || null;
+        TL.err = '';
+      }))
+      .catch((e) => { TL.err = e && e.message && !/fetch/i.test(e.message) ? e.message : t('tlFail'); })
+      .then(() => { TL.inflight = false; TL.loaded = true; renderTimeline(); markDirty('sessions'); if (TL.again) { TL.again = false; loadTimeline(); } });
+  }
+  function refreshTimelineSoon() { clearTimeout(TL.timer); TL.timer = setTimeout(loadTimeline, 250); }
+  setInterval(() => { if (!DEMO && S.conn === 'open' && !document.hidden) loadTimeline(); }, 10000);
+
+  const canUndo = (c) => c.status === 'closed' && !c.undone;
+  const csNodes = new Map(); // seq -> {root, sig}
+  let tlScrolledAt = 0;
+  for (const t of ['wheel', 'touchmove', 'keydown']) $('tl').addEventListener(t, () => { tlScrolledAt = Date.now(); }, { passive: true });
+  let tlEmpty = null;
+  function csTitle(c) {
+    if (c.kind === 'undo') return { t: t('undidN', { n: c.undoOf }), ph: true };
+    if (c.kind === 'manual') return { t: t('manual'), ph: true };
+    const pr = c.prompt && !/^\s*</.test(c.prompt) ? short(c.prompt, 180) : '';
+    return pr ? { t: pr } : { t: t('noPrompt'), ph: true };
+  }
+  function renderTimeline() {
+    const gp = $('gitPill');
+    const gsig = TL.git && TL.git.branch ? 'g:' + TL.git.branch : TL.loaded ? 'off' : '';
+    if (gp.dataset.sig !== gsig) {
+      gp.dataset.sig = gsig;
+      gp.textContent = '';
+      if (TL.git && TL.git.branch) { gp.className = 'gitpill'; gp.innerHTML = GIT_SVG; gp.append(TL.git.branch); gp.title = t('gitTitle'); }
+      else { gp.className = 'gitpill off'; gp.textContent = TL.loaded ? t('noGit') : ''; gp.title = ''; gp.style.display = TL.loaded ? '' : 'none'; }
+      if (TL.git) gp.style.display = '';
+    }
+    const box = $('tl');
+    if (!TL.list.length) {
+      if (!tlEmpty) tlEmpty = el('div', 'tl-empty');
+      tlEmpty.textContent = '';
+      if (!TL.loaded) tlEmpty.append(el('b', null, t('tlLoading')));
+      else if (TL.err) { tlEmpty.append(el('b', null, t('tlNA')), TL.err); }
+      else { tlEmpty.append(el('b', null, t('tlNone')), t('tlNoneSub')); }
+      syncChildren(box, [tlEmpty]);
+      csNodes.clear();
+      TL.primed = TL.loaded;
+      return;
+    }
+    const nodes = [];
+    const live = new Set();
+    for (const c of TL.list) {
+      if (!c || c.seq == null) continue;
+      const seq = Number(c.seq);
+      live.add(seq);
+      const res = TL.results.get(seq) || null;
+      const sig = JSON.stringify([c, TL.confirm === seq, TL.confirmBack === seq, TL.busy === seq, res, TL.prevOpen.has(seq), TL.preview.get(seq) || null, c.label ? who(c.label) : '']);
+      let n = csNodes.get(seq);
+      if (!n || n.sig !== sig) {
+        const fresh = TL.primed && !TL.seen.has(seq);
+        const root = csCard(c, res, fresh);
+        if (n && n.root.parentNode) n.root.replaceWith(root);
+        n = { root, sig };
+        csNodes.set(seq, n);
+      }
+      TL.seen.add(seq);
+      nodes.push(n.root);
+    }
+    for (const k of [...csNodes.keys()]) if (!live.has(k)) csNodes.delete(k);
+    const keep = box.scrollTop > 4, before = box.scrollHeight;
+    const arrived = nodes.some((n) => n.classList.contains('in') && !n.isConnected);
+    syncChildren(box, nodes);
+    // a new set shows up at the top; someone reading further down keeps their place unless they stopped scrolling a while ago
+    if (keep && box.scrollHeight !== before) box.scrollTop += box.scrollHeight - before;
+    if (arrived && keep && Date.now() - tlScrolledAt > 8000) box.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    TL.primed = true;
+  }
+  function csCard(c, res, fresh) {
+    const seq = Number(c.seq);
+    const user = c.user || '';
+    const root = el('article', 'cs' + (c.undone ? ' undone' : '') + (fresh ? ' in' : ''));
+    root.dataset.seq = String(seq);
+    paint(root, user);
+    const top = el('div', 'cs-top');
+    top.append(el('span', 'cs-seq', '#' + seq));
+    const w = el('span', 'cs-who');
+    w.append(avatar(user, 'xs'), c.label ? who(c.label) : cap(user) || t('someone'));
+    top.append(w, el('span', 'cs-dot', '·'));
+    const open = c.status === 'open';
+    const ts = open ? c.startedAt : (c.endedAt || c.startedAt);
+    const tm = el('span', 'cs-tm', (open ? t('startedAt') : '') + ago(ts));
+    tm.dataset.ts = String(ts || 0);
+    if (open) tm.dataset.pre = t('startedAt');
+    top.append(tm);
+    if (open) top.append(el('span', 'cs-st open', t('inProgress')));
+    else if (c.undone) top.append(el('span', 'cs-st undone', t('undone')));
+    else if (c.check && c.check.ok === true) top.append(el('span', 'cs-st works', t('appWorks')));
+    else if (c.check && c.check.ok === false) top.append(el('span', 'cs-st broke', t('appBroke')));
+    const tt = csTitle(c);
+    const title = el('div', 'cs-title' + (tt.ph ? ' ph' : ''), tt.t);
+    if (c.prompt) title.title = c.prompt;
+    root.append(top, title);
+    // footer: files, commit, undo
+    const foot = el('div', 'cs-foot');
+    if (c.files && c.files.length) foot.append(fileChips(c.files, 5, 0, '', 22));
+    const right = el('div', 'right');
+    if (c.undone) right.append(el('span', 'commit wait', c.undoneBy ? t('undoneBy', { u: cap(c.undoneBy) }) : t('undone')));
+    if (c.commit) {
+      const cm = el('span', 'commit');
+      cm.innerHTML = GIT_SVG;
+      cm.append(String(c.commit).slice(0, 7));
+      cm.title = `git commit ${c.commit}${TL.git && TL.git.branch ? t('onBranch', { b: TL.git.branch }) : ''}`;
+      right.append(cm);
+    }
+    const asking = canUndo(c) && TL.confirm === seq;
+    const askingBack = canUndo(c) && TL.confirmBack === seq;
+    const busy = TL.busy === seq;
+    // "What changed" (before/after preview) — available for any set with contents
+    if (c.kind !== 'undo' && c.files && c.files.length) {
+      const on = TL.prevOpen.has(seq);
+      const pv = el('button', 'btn link', on ? t('hideChanged') : t('whatChanged'));
+      pv.type = 'button';
+      pv.addEventListener('click', () => { if (on) { TL.prevOpen.delete(seq); } else { TL.prevOpen.add(seq); loadPreview(seq); } renderTimeline(); });
+      right.append(pv);
+    }
+    if (canUndo(c) && !asking && !askingBack) {
+      const gb = el('button', 'btn ghost', t('goBack'));
+      gb.type = 'button'; gb.disabled = busy; gb.title = t('goBackN', { n: seq });
+      gb.addEventListener('click', () => { TL.confirmBack = seq; TL.confirm = null; TL.results.delete(seq); renderTimeline(); });
+      right.append(gb);
+      const b = el('button', 'btn ghost', busy ? t('undoing') : t('undo'));
+      b.type = 'button'; b.disabled = busy; b.title = t('undoN', { n: seq });
+      b.addEventListener('click', () => { TL.confirm = seq; TL.confirmBack = null; TL.results.delete(seq); renderTimeline(); });
+      right.append(b);
+    }
+    if (right.childNodes.length) foot.append(right);
+    if (foot.childNodes.length) root.append(foot);
+    if (TL.prevOpen.has(seq)) root.append(previewBox(seq));
+    if (asking) {
+      const ask = el('div', 'ask');
+      ask.append(el('span', null, t('undoAsk', { n: seq })));
+      const yes = el('button', 'btn danger', t('yesUndo')); yes.type = 'button';
+      const no = el('button', 'btn plain', t('no')); no.type = 'button';
+      yes.addEventListener('click', () => doUndo(seq));
+      no.addEventListener('click', () => { TL.confirm = null; renderTimeline(); });
+      ask.append(yes, no);
+      root.append(ask);
+      setTimeout(() => yes.focus({ preventScroll: true }), 30);
+    }
+    if (askingBack) {
+      const ask = el('div', 'ask');
+      ask.append(el('span', null, t('goBackAsk')));
+      const yes = el('button', 'btn danger', t('yesGoBack')); yes.type = 'button';
+      const no = el('button', 'btn plain', t('no')); no.type = 'button';
+      yes.addEventListener('click', () => doRestore(seq));
+      no.addEventListener('click', () => { TL.confirmBack = null; renderTimeline(); });
+      ask.append(yes, no);
+      root.append(ask);
+      setTimeout(() => yes.focus({ preventScroll: true }), 30);
+    }
+    if (res) root.append(res.restore ? restoreResult(res) : undoResult(res));
+    return root;
+  }
+  // before/after preview: a list of files with how many lines came and went, no diff jargon
+  function previewBox(seq) {
+    const box = el('div', 'cs-prev');
+    const p = TL.preview.get(seq);
+    if (!p || p.loading) { box.append(el('div', 'meta', t('prevLoading'))); return box; }
+    if (p.error) { box.append(el('div', 'meta', t('prevFail'))); return box; }
+    const files = p.files || [];
+    if (!files.length) { box.append(el('div', 'meta', t('prevNone'))); return box; }
+    for (const f of files) {
+      const row = el('div', 'row');
+      row.append(el('span', 'nm', f.path));
+      const meta = el('span', 'meta');
+      if (f.binary) meta.append(t('prevBinary'));
+      else if (f.deleted) meta.append(t('prevDeleted'));
+      else {
+        const bits = [];
+        if (f.created) bits.push(el('span', 'add', t('prevNew')));
+        if (f.added) bits.push(el('span', 'add', t('prevAdded', { n: f.added })));
+        if (f.removed) bits.push(el('span', 'del', t('prevRemoved', { n: f.removed })));
+        if (!bits.length) meta.append(t('prevNone'));
+        else bits.forEach((b, i) => { if (i) meta.append(' · '); meta.append(b); });
+      }
+      row.append(meta);
+      box.append(row);
+    }
+    return box;
+  }
+  async function loadPreview(seq) {
+    if (TL.preview.get(seq) && TL.preview.get(seq).files) return; // cached
+    TL.preview.set(seq, { loading: true });
+    try {
+      if (DEMO) { TL.preview.set(seq, { files: demoPreview(seq) }); }
+      else {
+        const r = await fetch(BASE + 'api/changesets/preview?seq=' + seq, { headers: { 'x-kopa-token': token }, cache: 'no-store' });
+        const d = await r.json().catch(() => ({}));
+        TL.preview.set(seq, r.ok && !d.error ? { files: d.files || [] } : { error: (d && d.error) || 'HTTP ' + r.status });
+      }
+    } catch (e) { TL.preview.set(seq, { error: t('prevFail') }); }
+    renderTimeline();
+  }
+  function restoreResult(r) {
+    const box = el('div', 'res ' + (r.error ? 'err' : (r.count ? 'ok' : 'err')));
+    if (r.error) { box.append(el('div', null, t('undoFail') + r.error)); return box; }
+    box.append(el('div', null, r.count ? t('restoreDone', { n: r.count }) : t('restoreNone')));
+    if (Array.isArray(r.kept) && r.kept.length) box.append(el('div', 'kept', t('restoreKept', { n: r.kept.length })));
+    if (r.stoppedAt) box.append(el('div', 'kept', t('restoreStopped', { n: r.stoppedAt.seq, why: r.stoppedAt.error || '' })));
+    return box;
+  }
+  async function doRestore(seq) {
+    if (TL.busy != null) return;
+    TL.busy = seq; TL.confirmBack = null; renderTimeline();
+    let r;
+    try {
+      if (DEMO) { await new Promise((ok) => setTimeout(ok, 500)); r = demoRestore(seq); }
+      else {
+        const res = await fetch(BASE + 'api/changesets/restore', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-kopa-token': token },
+          body: JSON.stringify({ seq, from: me || (LANG === 'lv' ? 'panelis' : 'panel') }),
+        });
+        const d = await res.json().catch(() => ({}));
+        r = res.ok && !d.error ? d : { error: (d && d.error) || 'HTTP ' + res.status };
+      }
+    } catch (e) { r = { error: t('noHub') }; }
+    TL.busy = null;
+    TL.results.set(seq, Object.assign({ restore: true }, r, { ts: Date.now() }));
+    renderTimeline();
+    if (!DEMO) loadTimeline();
+  }
+  function undoResult(r) {
+    const box = el('div', 'res ' + (r.error ? 'err' : 'ok'));
+    if (r.error) { box.append(el('div', null, t('undoFail') + r.error)); return box; }
+    const done = Array.isArray(r.done) ? r.done : [], kept = Array.isArray(r.kept) ? r.kept : [];
+    const l = el('div');
+    if (done.length) { l.append(t('undoneL')); l.append(el('b', null, done.map(baseName).join(', '))); }
+    else l.append(kept.length ? t('nothingUndone') : t('nothingToDo'));
+    box.append(l);
+    for (const k of kept) {
+      const d = el('div', 'kept');
+      d.append(t('keptL'), el('b', null, baseName(k.path)), ' ', el('em', null, `(${k.why || t('keptWhy')})`));
+      d.title = k.path;
+      box.append(d);
+    }
+    if (!done.length && kept.length) box.className = 'res err';
+    return box;
+  }
+  async function doUndo(seq) {
+    if (TL.busy != null) return;
+    TL.busy = seq; TL.confirm = null; renderTimeline();
+    let r;
+    try {
+      if (DEMO) { await new Promise((ok) => setTimeout(ok, 450)); r = demoUndo(seq); }
+      else {
+        const res = await fetch(BASE + 'api/changesets/undo', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-kopa-token': token },
+          body: JSON.stringify({ seq, from: me || (LANG === 'lv' ? 'panelis' : 'panel') }),
+        });
+        const d = await res.json().catch(() => ({}));
+        r = res.ok && !d.error ? d : { error: (d && d.error) || 'HTTP ' + res.status };
+      }
+    } catch (e) { r = { error: t('noHub') }; }
+    TL.busy = null;
+    TL.results.set(seq, Object.assign({}, r, { ts: Date.now() }));
+    renderTimeline();
+    if (!DEMO) loadTimeline();
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (TL.confirm != null || TL.confirmBack != null)) { TL.confirm = null; TL.confirmBack = null; renderTimeline(); } });
+
+  // ================= demo (?demo=1): fake team, no hub =================
+  let demoSeqN = 0, demoTick = 0, demoOpen = null, demoEv = 0;
+  const demoHash = () => Array.from({ length: 40 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+  function demoEvent(fields) { handle(Object.assign({ t: 'event', id: 'demo:' + (++demoEv), ts: Date.now(), level: 'info', user: null, text: '' }, fields)); }
+  function demoSend(obj) {
+    if (obj.t === 'message') {
+      const to = obj.to || {};
+      const s = to.sessionKey && S.sessions.get(to.sessionKey);
+      demoEvent({ kind: 'message', user: me, from: me, via: 'panel', toAll: !!to.all, toUser: to.user || null, toLabel: s ? s.label : null, body: obj.text, text: `${me} → ${to.all ? (LANG === 'lv' ? 'visiem' : 'everyone') : (s ? s.label : to.user)}: ${obj.text}` });
+    } else if (obj.t === 'settings' && obj.conflictMode) {
+      handle({ t: 'state', state: { settings: { conflictMode: obj.conflictMode } } });
+      demoEvent({ kind: 'settings', user: me, conflictMode: obj.conflictMode });
+    }
+    return true;
+  }
+  function demoUndo(seq) {
+    const c = TL.list.find((x) => Number(x.seq) === Number(seq));
+    if (!c) return { error: t('dNoSet', { n: seq }) };
+    if (c.status === 'open') return { error: t('dOpen', { n: seq, w: c.label || c.user }) };
+    if (c.undone) return { error: t('dAlready', { n: seq }) };
+    const files = (c.files || []).map((f) => f.path);
+    // a set with several files: pretend someone changed the same lines of one file afterwards
+    const kept = files.length > 2 ? [{ path: files[files.length - 1], why: t('dSameLines') }] : [];
+    const done = files.filter((p) => !kept.some((k) => k.path === p));
+    c.undone = true; c.undoneBy = me;
+    const n = ++demoSeqN;
+    TL.list.unshift({ seq: n, kind: 'undo', status: 'closed', user: me, label: null, prompt: null, undoOf: c.seq, startedAt: Date.now(), endedAt: Date.now(), undone: false, undoneBy: null, commit: demoHash(), files: done.map((p) => ({ path: p, writes: 1 })) });
+    demoEvent({ kind: 'undo', user: me, seq: c.seq, files: done, kept, text: t('dUndidText', { u: me, n: c.seq }) });
+    return { ok: true, seq: c.seq, done, kept };
+  }
+  function demoPreview(seq) {
+    const c = TL.list.find((x) => Number(x.seq) === Number(seq));
+    if (!c) return [];
+    return (c.files || []).map((f, i) => ({ path: f.path, created: !!f.created, deleted: false, binary: false, added: f.created ? 12 + i * 7 : 4 + i * 3, removed: f.created ? 0 : 1 + i }));
+  }
+  function demoRestore(seq) {
+    const later = TL.list.filter((x) => Number(x.seq) > Number(seq) && x.kind !== 'undo' && !x.undone && x.status === 'closed');
+    for (const x of later) { x.undone = true; x.undoneBy = me; }
+    return { ok: true, seq: Number(seq), count: later.length, kept: [], stoppedAt: null };
+  }
+  // demo content in both languages (?demo=1&lang=en shows a fully English demo)
+  const DM = LANG === 'lv' ? {
+    project: 'veikals',
+    work: ['Pievieno atlaides kodu kasē', 'Pievieno testus atlaides kodam', 'Uztaisi tumšo režīmu produktu lapai', 'Pēc pasūtījuma nosūti klientam e-pastu', 'Saīsini kases formu līdz trim laukiem'],
+    leads: [
+      ['Abi grib mainīt kases pogu', 'Jānis deva jaunāku norādi par kases pogu. Anna turpina ar produktu lapu un kasi neaiztiek.'],
+      ['Abi strādā ar groza failiem', 'Testi un e-pasta sūtīšana skar vienu mapi, bet dažādas funkcijas. Abi turpina.'],
+      ['Abi grib pārkārtot kases formu', 'Mērķis ir ātrāka kase telefonā. Annas trīs lauku forma to dara tieši, Jāņa izmaiņa pagaidīs.'],
+      ['Abi grib citu krāsu galvenajai pogai', 'Projekta mērķis šo neizšķir. Jautāju Annai, kura krāsa paliek.'],
+    ],
+    msgs: ['Atlaides kods strādā, paskaties telefonā?', 'Izskatās labi. Testus pielikšu es.', 'Pēc 10 min rādām klientam, lūdzu neko lielu nesāciet.'],
+    a1Task: 'Pārtaisi produktu lapu mobilajam', a1Text: 'Galeriju pārliku vienā kolonnā, poga „Pirkt” tagad ir 48 px augsta un vienmēr redzama.',
+    a2Task: 'Uzraksti testus grozam', a2Text: 'Visi 14 testi iziet.',
+    j1Text: 'Pievienoju lauku „Atlaides kods” un pārbaudi pret /api/discount.',
+    l1: ['Abi skar groza kodu', 'Testi grozam un Stripe kase skar dažādas funkcijas. Abi turpina.'],
+    l2: ['Abi grib mainīt produktu lapas galveni', 'Mērķis ir mobilā versija līdz piektdienai, un Annas izmaiņa to tieši tuvina. Jānis turpina ar kasi.'],
+    p1: 'Izveido produktu lapas izkārtojumu', p2: 'Savieno grozu ar Stripe kasi', p4: 'Nomaini visas pogas uz zaļu',
+    p3: 'Uzraksti testus grozam: tukšs grozs, daudzums, atlaide un dzēšana',
+    keysMsg: 'Stripe atslēgas ieliku .env.example, īstās iedošu atsevišķi.',
+    annaProgress: 'Pārbaudīju lapu 375 px platumā, nekas nelien ārā.', janisProgress: 'Visi kases testi iziet, atlaide aprēķinās pareizi.',
+  } : {
+    project: 'shop',
+    work: ['Add a discount code to checkout', 'Add tests for the discount code', 'Make a dark mode for the product page', 'Email the customer after an order', 'Cut the checkout form down to three fields'],
+    leads: [
+      ['Both want to change the checkout button', 'Janis gave the newer instruction about the checkout button. Anna keeps going on the product page and leaves checkout alone.'],
+      ['Both work in the cart files', 'Tests and order emails touch the same folder but different functions. Both continue.'],
+      ['Both want to rework the checkout form', "The goal is a faster checkout on phones. Anna's three field form does exactly that, Janis's change can wait."],
+      ['Both want a different color for the main button', "The project goals don't settle this. Asking Anna which color stays."],
+    ],
+    msgs: ['Discount code works, can you check it on your phone?', "Looks good. I'll add the tests.", 'Showing the client in 10 min, please don\'t start anything big.'],
+    a1Task: 'Make the product page work on mobile', a1Text: 'Moved the gallery to one column. The "Buy" button is now 48 px tall and always visible.',
+    a2Task: 'Write tests for the cart', a2Text: 'All 14 tests pass.',
+    j1Text: 'Added a "Discount code" field and checked it against /api/discount.',
+    l1: ['Both touch the cart code', 'Cart tests and the Stripe checkout touch different functions. Both continue.'],
+    l2: ['Both want to change the product page header', "The goal is a mobile version by Friday, and Anna's change gets there directly. Janis keeps going on checkout."],
+    p1: 'Build the product page layout', p2: 'Connect the cart to Stripe checkout', p4: 'Make all buttons green',
+    p3: 'Write tests for the cart: empty cart, quantity, discount and removal',
+    keysMsg: "Put the Stripe keys in .env.example, I'll send the real ones separately.",
+    annaProgress: 'Checked the page at 375 px wide, nothing overflows.', janisProgress: 'All checkout tests pass, the discount is calculated correctly.',
+  };
+  const DEMO_WORK = [
+    ['k-j1', 'janis#1', DM.work[0], ['src/checkout.js', '+src/discount.js']],
+    ['k-a2', 'anna#2', DM.work[1], ['+test/discount.test.js']],
+    ['k-a1', 'anna#1', DM.work[2], ['src/product.css', '+src/theme.css']],
+    ['k-j1', 'janis#1', DM.work[3], ['+api/order-email.js', 'package.json', 'api/pay.js']],
+    ['k-a1', 'anna#1', DM.work[4], ['src/checkout.html', 'src/checkout.js']],
+  ];
+  const DEMO_LEADS = [
+    { winnerLabel: 'janis#1', loserLabel: 'anna#1', decision: 'winner', basis: 'newest', text: DM.leads[0][0], reason: DM.leads[0][1] },
+    { winnerLabel: 'anna#2', loserLabel: 'janis#1', decision: 'both', basis: 'compatible', text: DM.leads[1][0], reason: DM.leads[1][1] },
+    { winnerLabel: 'anna#1', loserLabel: 'janis#1', decision: 'winner', basis: 'goal', text: DM.leads[2][0], reason: DM.leads[2][1] },
+    { winnerLabel: 'anna#1', loserLabel: 'janis#1', decision: 'ask', basis: 'human', text: DM.leads[3][0], reason: DM.leads[3][1] },
+  ];
+  const DEMO_MSGS = [
+    ['janis', 'anna', DM.msgs[0]],
+    ['anna', 'janis', DM.msgs[1]],
+    ['anna', null, DM.msgs[2]],
+  ];
+  function demoFiles(list) { return list.map((p) => (p[0] === '+' ? { path: p.slice(1), created: true, writes: 1 } : { path: p, writes: 1 + (p.length % 3) })); }
+  function startDemo() {
+    const now = Date.now(), m = 60 * 1000;
+    const sess = [
+      { key: 'k-a1', user: 'anna', label: 'anna#1', status: 'working', task: DM.a1Task, currentTool: 'Edit', currentFile: 'src/product.css', lastActivityAt: now - 20000, lastText: DM.a1Text },
+      { key: 'k-a2', user: 'anna', label: 'anna#2', status: 'idle', task: DM.a2Task, lastActivityAt: now - 9 * m, lastText: DM.a2Text },
+      { key: 'k-j1', user: 'janis', label: 'janis#1', status: 'working', task: DM.work[0], currentTool: 'Edit', currentFile: 'src/checkout.js', lastActivityAt: now - 40000, lastText: DM.j1Text },
+    ];
+    const L1 = Object.assign({ id: 'demo:l1', ts: now - 11 * m, kind: 'lead' }, { winnerLabel: 'anna#2', loserLabel: 'janis#1', decision: 'both', basis: 'compatible', text: DM.l1[0], reason: DM.l1[1] });
+    const L2 = Object.assign({ id: 'demo:l2', ts: now - 4 * m, kind: 'lead' }, { winnerLabel: 'anna#1', loserLabel: 'janis#1', decision: 'winner', basis: 'goal', text: DM.l2[0], reason: DM.l2[1] });
+    const ev = (id, ago, f) => Object.assign({ id: 'demo:h' + id, ts: now - ago, level: 'info', user: null, text: '' }, f);
+    const events = [
+      ev(1, 25 * m, { kind: 'online', user: 'anna' }),
+      ev(2, 24 * m, { kind: 'online', user: 'janis' }),
+      ev(3, 23 * m, { kind: 'prompt', user: 'anna', sessionKey: 'k-a1', label: 'anna#1', text: DM.p1 }),
+      ev(4, 21 * m, { kind: 'changeset', user: 'anna', label: 'anna#1', seq: 1, files: ['product.html', 'src/product.css', 'src/main.js'], count: 3, text: `#1 anna#1: ${t('dFilesN', { n: 3 })} · "${DM.p1}"` }),
+      ev(5, 18 * m, { kind: 'prompt', user: 'janis', sessionKey: 'k-j1', label: 'janis#1', text: DM.p2 }),
+      ev(6, 14 * m, { kind: 'changeset', user: 'janis', label: 'janis#1', seq: 2, files: ['src/checkout.js', 'api/pay.js', '.env.example'], count: 3, text: `#2 janis#1: ${t('dFilesN', { n: 3 })} · "${DM.p2}"` }),
+      L1,
+      ev(7, 9 * m, { kind: 'changeset', user: 'anna', label: 'anna#2', seq: 3, files: ['test/cart.test.js', 'package.json'], count: 2, text: `#3 anna#2: ${t('dFilesN', { n: 2 })} · "${DM.a2Task}"` }),
+      ev(8, 8 * m, { kind: 'message', user: 'janis', from: 'janis', fromLabel: 'janis#1', toUser: 'anna', body: DM.keysMsg, text: 'janis#1 → anna: ' + DM.keysMsg }),
+      ev(9, 6 * m, { kind: 'changeset', user: 'janis', label: 'janis#1', seq: 4, files: ['src/styles.css', 'src/components/button.css'], count: 2, text: `#4 janis#1: ${t('dFilesN', { n: 2 })} · "${DM.p4}"` }),
+      L2,
+      ev(10, 3 * m, { kind: 'undo', user: 'anna', seq: 4, files: ['src/styles.css', 'src/components/button.css'], kept: [], text: t('dUndidText', { u: 'anna', n: 4 }) }),
+      ev(11, 2 * m, { kind: 'ai_merge', path: 'src/product.css', text: t('dAiMerged') }),
+      ev(12, 1 * m, { kind: 'prompt', user: 'anna', sessionKey: 'k-a1', label: 'anna#1', text: DM.a1Task }),
+      ev(13, 40000, { kind: 'prompt', user: 'janis', sessionKey: 'k-j1', label: 'janis#1', text: DM.work[0] }),
+    ];
+    const cs = (seq, label, prompt, files, endAgo, f) => Object.assign({ seq, kind: 'session', status: 'closed', user: userOfLabel(label), label, prompt, undoOf: null, startedAt: now - endAgo - 2 * m, endedAt: now - endAgo, undone: false, undoneBy: null, commit: demoHash(), files: demoFiles(files) }, f || {});
+    TL.list = [
+      cs(6, 'anna#1', DM.a1Task, ['src/product.css', 'product.html'], 0, { status: 'open', startedAt: now - 70000, endedAt: null, commit: null }),
+      cs(5, null, null, ['src/styles.css', 'src/components/button.css'], 3 * m, { kind: 'undo', user: 'anna', undoOf: 4 }),
+      cs(4, 'janis#1', DM.p4, ['src/styles.css', 'src/components/button.css'], 6 * m, { undone: true, undoneBy: 'anna' }),
+      cs(3, 'anna#2', DM.p3, ['+test/cart.test.js', 'package.json'], 9 * m, { sessionKey: 'k-a2', check: { ok: false, kind: 'devstart' } }),
+      cs(2, 'janis#1', DM.p2, ['src/checkout.js', '+api/pay.js', '+.env.example'], 14 * m, { sessionKey: 'k-j1', check: { ok: true, kind: 'typecheck' } }),
+      cs(1, 'anna#1', DM.p1, ['+product.html', '+src/product.css', 'src/main.js'], 21 * m, { sessionKey: 'k-a1', check: { ok: true, kind: 'devstart' } }),
+    ];
+    TL.git = { branch: 'kopa/live' };
+    demoSeqN = 6;
+    demoOpen = TL.list[0];
+    setConn('open');
+    handle({ t: 'welcome', project: DM.project, ai: { describe: 'demo' }, events, state: {
+      sessions: sess, claims: [], settings: { conflictMode: 'auto' },
+      online: [{ user: 'anna', role: 'agent' }, { user: 'janis', role: 'agent' }, { user: me, role: 'dashboard' }],
+    } });
+    setInterval(demoStep, 4200);
+  }
+  function demoStep() {
+    if (document.hidden) return;
+    const phase = demoTick % 6, round = Math.floor(demoTick / 6);
+    demoTick++;
+    const touch = (key, f) => { const s = S.sessions.get(key); if (s) { Object.assign(s, f, { lastActivityAt: Date.now() }); markDirty('sessions'); } };
+    if (phase === 0) { // the open set closes: commit lands on kopa/live
+      const c = demoOpen;
+      if (c) {
+        c.status = 'closed'; c.endedAt = Date.now(); c.commit = demoHash();
+        const paths = c.files.map((f) => f.path);
+        demoEvent({ kind: 'changeset', user: c.user, label: c.label, seq: c.seq, files: paths, count: paths.length, text: `#${c.seq} ${c.label}: ${paths.length === 1 ? paths[0] : t('dFilesN', { n: paths.length })} · "${c.prompt}"` });
+        const key = c.label === 'anna#1' ? 'k-a1' : c.label === 'anna#2' ? 'k-a2' : 'k-j1';
+        touch(key, { status: 'idle' });
+        demoEvent({ kind: 'stop', sessionKey: key, label: c.label, user: c.user });
+        demoOpen = null;
+      }
+    } else if (phase === 1) { // a session starts a new prompt: a new open set
+      const [key, label, prompt, files] = DEMO_WORK[round % DEMO_WORK.length];
+      const user = userOfLabel(label);
+      touch(key, { task: prompt, status: 'working', currentTool: 'Read', currentFile: files[0].replace(/^\+/, '') });
+      demoEvent({ kind: 'prompt', user, sessionKey: key, label, text: prompt });
+      const c = { seq: ++demoSeqN, kind: 'session', status: 'open', user, label, prompt, undoOf: null, startedAt: Date.now(), endedAt: null, undone: false, undoneBy: null, commit: null, files: demoFiles(files.slice(0, 1)) };
+      TL.list.unshift(c);
+      if (TL.list.length > 14) TL.list.length = 14;
+      demoOpen = c;
+      renderTimeline();
+    } else if (phase === 2) { // its edits sync to everyone
+      const c = demoOpen;
+      if (c) {
+        const [key, , , files] = DEMO_WORK[round % DEMO_WORK.length];
+        c.files = demoFiles(files);
+        const p = c.files[c.files.length - 1].path;
+        touch(key, { currentTool: 'Edit', currentFile: p });
+        demoEvent({ kind: 'tool', sessionKey: key, label: c.label, user: c.user, tool: 'Edit', path: p });
+        demoEvent({ kind: 'file_sync', user: c.user, label: c.label, path: p });
+        renderTimeline();
+      }
+    } else if (phase === 3) { // the team lead settles an overlap
+      const l = DEMO_LEADS[round % DEMO_LEADS.length];
+      demoEvent(Object.assign({ kind: 'lead' }, l));
+    } else if (phase === 4) {
+      if (round % 2) demoEvent({ kind: 'ai_merge', path: demoOpen ? demoOpen.files[0].path : 'src/checkout.js', text: t('dAiMerged') });
+      else { const [from, to, body] = DEMO_MSGS[(round / 2) % DEMO_MSGS.length]; demoEvent({ kind: 'message', user: from, from, toUser: to, toAll: !to, body, text: `${from} → ${to || (LANG === 'lv' ? 'visiem' : 'everyone')}: ${body}` }); }
+    } else { // the other person's session reports progress
+      const key = demoOpen && demoOpen.label === 'janis#1' ? 'k-a1' : 'k-j1';
+      const s = S.sessions.get(key);
+      if (s) { touch(key, { status: 'working', currentTool: 'Bash', lastText: s.user === 'anna' ? DM.annaProgress : DM.janisProgress }); }
+    }
+  }
+
+  // ================= boot =================
+  renderJoin();
+  loadInvite();
+  rebuildFeed();
+  renderPeople();
+  renderTargets();
+  renderCmode();
+  document.querySelector('#decs .lead-ic').innerHTML = LEAD_SVG;
+  renderDecs();
+  renderTimeline();
+  if (DEMO) startDemo(); else connect();
+})();
+</script>
+</body>
+</html>

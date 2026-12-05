@@ -1,0 +1,5 @@
+node_modules/
+.kopa/
+.env
+.env.*
+kopa-hub-data/

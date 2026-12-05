@@ -1,0 +1,14 @@
+{
+  "name": "nogit-tools",
+  "description": "nogit: a free Claude Code plugin for building one project together, live",
+  "owner": {
+    "name": "Rudolfs Suklais"
+  },
+  "plugins": [
+    {
+      "name": "nogit",
+      "source": "./plugin",
+      "description": "Build one project together, live: instant file sync, automatic merges, change sets with undo, and a warning when two sessions are about to do the same thing. A free Claude Code plugin."
+    }
+  ]
+}
