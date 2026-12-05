@@ -24,18 +24,18 @@ In your project folder, in a terminal:
 
 ```
 claude plugin marketplace add RudolfsSuklais/nogit
-claude plugin install kopa@kopa-tools --scope local
+claude plugin install nogit@nogit-tools --scope local
 ```
 
 Open `claude` in that folder and type:
 
 ```
-/kopa:start
+/nogit:start
 ```
 
 That's it for one person: open more `claude` sessions in the same folder and they work together.
 
-**With a teammate on another computer:** `/kopa:start` prints a link. Send it to them; they install the plugin the same way in an empty folder and type `/kopa:join <link>`. For the link to work outside your network, install `cloudflared` first (Mac: `brew install cloudflared`, Windows: `winget install --id Cloudflare.cloudflared`). The host's computer must stay on; a hosted version is coming.
+**With a teammate on another computer:** `/nogit:start` prints a link. Send it to them; they install the plugin the same way in an empty folder and type `/nogit:join <link>`. For the link to work outside your network, install `cloudflared` first (Mac: `brew install cloudflared`, Windows: `winget install --id Cloudflare.cloudflared`). The host's computer must stay on; a hosted version is coming.
 
 ## Everyday use
 
@@ -43,14 +43,14 @@ You don't need commands. Talk to Claude as usual; "what changed?" or "undo what 
 
 | Command | What it does |
 |---|---|
-| `/kopa:start` | share this folder and get a link |
-| `/kopa:join <link>` | join someone's project |
-| `/kopa:status` | who is online and what each session is doing |
-| `/kopa:log` | change sets: who changed what, with which prompt |
-| `/kopa:undo [number]` | take one change set back out (no number: your last one) |
-| `/kopa:say @name text` | message the other person's sessions |
-| `/kopa:mode auto\|ask\|latest\|off` | how overlaps are handled (default `auto`: the team lead decides) |
-| `/kopa:debug` | the lead's decision log, when something looks wrong |
+| `/nogit:start` | share this folder and get a link |
+| `/nogit:join <link>` | join someone's project |
+| `/nogit:status` | who is online and what each session is doing |
+| `/nogit:log` | change sets: who changed what, with which prompt |
+| `/nogit:undo [number]` | take one change set back out (no number: your last one) |
+| `/nogit:say @name text` | message the other person's sessions |
+| `/nogit:mode auto\|ask\|latest\|off` | how overlaps are handled (default `auto`: the team lead decides) |
+| `/nogit:debug` | the lead's decision log, when something looks wrong |
 
 ## Project goals
 
